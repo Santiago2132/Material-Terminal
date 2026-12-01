@@ -171,7 +171,9 @@ impl AsyncHistory {
     }
 
     pub fn update_exit_code(&self, row_id: i64, exit_code: i32) {
-        let _ = self.tx.send(HistoryJob::UpdateExitCode { row_id, exit_code });
+        let _ = self
+            .tx
+            .send(HistoryJob::UpdateExitCode { row_id, exit_code });
     }
 
     /// Instantaneous `<20µs` in-memory prefix autocomplete from recent history (never hits disk).

@@ -18,7 +18,11 @@ impl MaterialApp {
         let t = self.theme;
         let collapsed = self.workspace.sidebar_collapsed;
         let width = if collapsed {
-            if cfg!(target_os = "macos") { 72.0 } else { 48.0 }
+            if cfg!(target_os = "macos") {
+                72.0
+            } else {
+                48.0
+            }
         } else {
             self.workspace.sidebar_width
         };
@@ -99,22 +103,24 @@ impl MaterialApp {
                         ),
                 )
                 .child(
-                    sidebar_icon_btn("sb-palette", icons::SEARCH, t)
-                        .on_click(cx.listener(|app, _, _, cx| {
+                    sidebar_icon_btn("sb-palette", icons::SEARCH, t).on_click(cx.listener(
+                        |app, _, _, cx| {
                             app.overlay = ActiveOverlay::CommandPalette {
                                 query: String::new(),
                                 selected: 0,
                             };
                             cx.notify();
-                        })),
+                        },
+                    )),
                 )
                 .child(
-                    sidebar_icon_btn("sb-collapse", icons::SIDEBAR, t)
-                        .on_click(cx.listener(|app, _, _, cx| {
+                    sidebar_icon_btn("sb-collapse", icons::SIDEBAR, t).on_click(cx.listener(
+                        |app, _, _, cx| {
                             app.workspace.sidebar_collapsed = !app.workspace.sidebar_collapsed;
                             app.persist_session();
                             cx.notify();
-                        })),
+                        },
+                    )),
                 );
         } else if !cfg!(target_os = "macos") {
             row = row.justify_center().child(
@@ -149,18 +155,25 @@ impl MaterialApp {
             .justify_center()
             .gap(px(2.0))
             .child(
-                footer_row("sb-settings", icons::SETTINGS, "Settings", collapsed, t)
-                    .on_click(cx.listener(|app, _, _, cx| {
+                footer_row("sb-settings", icons::SETTINGS, "Settings", collapsed, t).on_click(
+                    cx.listener(|app, _, _, cx| {
                         app.overlay = ActiveOverlay::Settings;
                         cx.notify();
-                    })),
+                    }),
+                ),
             )
             .child(
-                footer_row("sb-launcher", icons::PLUS, "New Session / Agent", collapsed, t)
-                    .on_click(cx.listener(|app, _, _, cx| {
-                        app.overlay = ActiveOverlay::QuickLauncher;
-                        cx.notify();
-                    })),
+                footer_row(
+                    "sb-launcher",
+                    icons::PLUS,
+                    "New Session / Agent",
+                    collapsed,
+                    t,
+                )
+                .on_click(cx.listener(|app, _, _, cx| {
+                    app.overlay = ActiveOverlay::QuickLauncher;
+                    cx.notify();
+                })),
             )
     }
 }

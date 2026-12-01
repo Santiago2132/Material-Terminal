@@ -89,7 +89,12 @@ impl MaterialApp {
                             .text_color(t.fg)
                             .child("Material Terminal Settings"),
                     )
-                    .child(div().text_size(px(11.0)).text_color(t.fg_subtle).child("Esc")),
+                    .child(
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(t.fg_subtle)
+                            .child("Esc"),
+                    ),
             )
             .child(
                 div()
@@ -126,11 +131,13 @@ impl MaterialApp {
                                     default_mode == PaneMode::Blocks,
                                     t,
                                 )
-                                .on_click(cx.listener(|app, _, _, cx| {
-                                    app.config.window.default_pane_mode = PaneMode::Blocks;
-                                    let _ = app.config_manager.save(&app.config);
-                                    cx.notify();
-                                })),
+                                .on_click(cx.listener(
+                                    |app, _, _, cx| {
+                                        app.config.window.default_pane_mode = PaneMode::Blocks;
+                                        let _ = app.config_manager.save(&app.config);
+                                        cx.notify();
+                                    },
+                                )),
                             )
                             .child(
                                 mode_pill(
@@ -139,11 +146,13 @@ impl MaterialApp {
                                     default_mode == PaneMode::Stream,
                                     t,
                                 )
-                                .on_click(cx.listener(|app, _, _, cx| {
-                                    app.config.window.default_pane_mode = PaneMode::Stream;
-                                    let _ = app.config_manager.save(&app.config);
-                                    cx.notify();
-                                })),
+                                .on_click(cx.listener(
+                                    |app, _, _, cx| {
+                                        app.config.window.default_pane_mode = PaneMode::Stream;
+                                        let _ = app.config_manager.save(&app.config);
+                                        cx.notify();
+                                    },
+                                )),
                             ),
                     ),
             )
@@ -152,23 +161,29 @@ impl MaterialApp {
                     .flex()
                     .items_center()
                     .justify_between()
-                    .child(div().text_size(px(12.0)).text_color(t.fg_muted).child(
-                        format!(
-                            "Terminal Font: {} · {:.1}px",
-                            self.config.font.family, self.config.font.size
-                        ),
-                    ))
+                    .child(
+                        div()
+                            .text_size(px(12.0))
+                            .text_color(t.fg_muted)
+                            .child(format!(
+                                "Terminal Font: {} · {:.1}px",
+                                self.config.font.family, self.config.font.size
+                            )),
+                    )
                     .child(
                         div()
                             .flex()
                             .gap(px(6.0))
-                            .child(mode_pill("set-font-dec", "A-", false, t).on_click(
-                                cx.listener(|app, _, _, cx| {
-                                    app.config.font.size = (app.config.font.size - 0.5).max(9.0);
-                                    let _ = app.config_manager.save(&app.config);
-                                    cx.notify();
-                                }),
-                            ))
+                            .child(
+                                mode_pill("set-font-dec", "A-", false, t).on_click(cx.listener(
+                                    |app, _, _, cx| {
+                                        app.config.font.size =
+                                            (app.config.font.size - 0.5).max(9.0);
+                                        let _ = app.config_manager.save(&app.config);
+                                        cx.notify();
+                                    },
+                                )),
+                            )
                             .child(mode_pill("set-font-inc", "A+", false, t).on_click(
                                 cx.listener(|app, _, _, cx| {
                                     app.config.font.size = (app.config.font.size + 0.5).min(28.0);
@@ -191,12 +206,12 @@ impl MaterialApp {
                             }),
                         ),
                     )
-                    .child(mode_pill("set-done", "Done", true, t).on_click(
-                        cx.listener(|app, _, _, cx| {
+                    .child(mode_pill("set-done", "Done", true, t).on_click(cx.listener(
+                        |app, _, _, cx| {
                             app.overlay = ActiveOverlay::None;
                             cx.notify();
-                        }),
-                    )),
+                        },
+                    ))),
             )
             .into_any_element();
 

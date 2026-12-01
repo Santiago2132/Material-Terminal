@@ -2,39 +2,22 @@
 
 ## Why Material Terminal?
 
-Most modern terminals force a false choice: either ultra-minimal text grids built around 1970s teletype UX, or heavy Electron/cloud-tethered apps cluttered with telemetry, logins, and sidebars.
+Modern developer workflows bounce constantly between shell commands, multiple project repositories/git worktrees, full-screen CLI AI agents (`agy`, `claude`, `codex`, `gemini`, `opencode`), and quick file/git diff checks. Yet most terminals force a compromise between bare 1970s teletype buffers or heavy Electron/WebView shells burdened by JS bridges, high memory usage, and telemetry.
 
-**Material Terminal** bridges two clear ideas in pure native Rust:
+**Material Terminal 2.0** solves this in **100% pure native Rust** over GPU (`gpui-ce` / Metal / Vulkan):
 
-1. **Warp-Style Structured Command Execution:** Commands are not ephemeral lines scrolling off a flat buffer. Every execution is captured as an explicit **Command Block** with working directory, Git branch, ANSI-styled output, exit status, and duration—powered by standard `OSC 133` shell integration and `OSC 7` directory tracking.
-2. **Material Design 3 Tonal Clarity:** Instead of neon chaos or flat chrome, the UI uses deliberate **surface hierarchy** (base canvas, elevated block cards, focused input dock, subtle hairline borders), readable monospace + UI typography, expressive color tokens (built-in *Tokyo Night*, *Catppuccin Mocha*, *Dracula*, and *Gruvbox Dark* themes), and responsive 120 FPS GPU rendering via `wgpu` (Metal / Vulkan).
+1. **Material Tonal Craft Design:** Quiet, disciplined surface hierarchy (`canvas` → `sidebar` → `surface` → `surface_elevated` → `popover`), crisp hairline borders, 10px framed terminal cards, frameless macOS traffic-light chrome, original inline GPU-cached SVG icons, and 8 curated palettes (including *Atom Slate*, *Obsidian Craft*, *Tokyo Night*, *Teal Frost*, *Catppuccin Mocha*, *Dracula*, *Gruvbox Dark*, and *Porcelain Light*) plus custom `~/.config/material-terminal/themes/*.toml` support.
+2. **Hybrid Terminal Engine (Blocks + Direct GPU Stream):**
+   - **Block Mode** for everyday shell commands: Warp-inspired elevated Material command cards with `OSC 133` + `OSC 7` CWD/Git badges, TrueColor ANSI output, hover actions (Copy Command, Copy Output, Re-run, Collapse), and a floating multiline Input Dock with instant `<20µs` RAM-cached SQLite history + async path ghost autocomplete.
+   - **Direct GPU `CellGrid` Mode** for interactive TUIs & CLI agents: automatic instant handoff on `CSI ?1049h` (plus 1-click / `Cmd+Shift+M` per-pane toggle between `Blocks` and `Stream`), powered by 16-byte packed `Cell` structs, `VecDeque` O(1) scrollback ring buffers, `CSI ?2026` Synchronized Output, and SGR 1006 mouse tracking.
+3. **Spaces, Worktrees, Live Agents & Native Git Inspector:**
+   - Collapsible **Spaces Tree** sidebar organizing project roots, nested git worktrees, child terminals, and a live **Agents** panel automatically inferring `Working`, `Done`, `Needs Attention`, or `Idle` status from foreground PTY processes (`tcgetpgrp` + `proc_name` / `/proc`).
+   - Built-in right-hand **Files** (`.gitignore`-aware lazy tree + preview) and **Git Changes** (lock-free `--no-optional-locks` status, inline unified diff via `similar`, stage/unstage, and commit) drawer — all strictly off the UI thread.
 
 ---
 
 ## Core Design Principles
 
-- **Zero Telemetry, Zero Accounts, Zero Bloat:** Everything runs locally. Command history lives in a local SQLite database (`~/.local/share/material-terminal/history.sqlite`), and configuration lives in a single human-readable TOML file (`~/.config/material-terminal/config.toml`).
-- **Dual-Mode Terminal Engine:**
-  - *Block Mode* for everyday commands: structured collapsible cards, copy/re-run actions, inline search, and a multiline bottom Input Editor with ghost-text completions.
-  - *Alternate Screen Mode* for full-screen interactive TUI applications (`vim`, `nano`, `htop`, `less`): transparent handoff to a full terminal cell grid on `CSI ?1049h` and seamless return to blocks on `CSI ?1049l`.
-- **Safe Customizability:** Hot-reload configuration with atomic fallback—syntax mistakes in `config.toml` surface an inline diagnostic banner without ever crashing active terminal sessions.
-- **Native Multi-Pane Workspace:** Lightweight tabs and horizontal/vertical split panes, each owning an isolated PTY process and block timeline.
-
----
-
-## Scope & Release Maturity (`v0.1.0-beta`)
-
-This Beta release delivers a complete, daily-drivable foundation:
-
-- **Included in `v0.1.0-beta`:**
-  - Native GPU-accelerated window (`eframe` / `wgpu` / `winit`).
-  - Asynchronous PTY engine (`portable-pty`) with non-invasive `zsh` & `bash` `OSC 133` + `OSC 7` shell hooks.
-  - Full `vte` ANSI parser supporting TrueColor (24-bit RGB), 256-color, 16-color, SGR text styles, and Alternate Screen buffer grid.
-  - Modern multiline Input Editor with mouse/keyboard cursor navigation, `Shift+Arrows` selection, `Option/Alt+Backspace` word deletion, SQLite + local-path ghost autocomplete, and history navigation.
-  - Tabs, vertical/horizontal split panes, block actions (Copy Command, Copy Output, Re-run, Collapse/Expand), fuzzy Command Palette (`Cmd+K` / `Ctrl+Shift+P`), and inline search (`Cmd+F`).
-  - Safe hot-reloading TOML configuration with 4 built-in themes.
-
-- **Explicitly Deferred Post-Beta (Roadmap):**
-  - GPU custom glyph ligature shaping & background blur shaders.
-  - Fish/Nushell native shell integration scripts (currently runs via fallback block boundaries).
-  - Session serialization/restore across restarts and plugin extensions.
+- **Zero WebView, Zero JS Bridge, Zero Telemetry:** Every layer — VT parser, PTY reader, SQLite worker, Git service, workspace model, and Metal/Vulkan GPU UI — is compiled native Rust. All state stays local under `~/.config/material-terminal/` and `~/.local/share/material-terminal/`.
+- **Strict Decoupled Workspace Architecture:** Six UI-agnostic core crates (`mt-core`, `mt-vt`, `mt-pty`, `mt-history`, `mt-git`, `mt-workspace`) cleanly separated from the GPUI presentation layer (`mt-ui`), with every source file strictly kept ≤ 400 lines.
+- **Fail-Safe Live Customization:** Editing `~/.config/material-terminal/config.toml` reloads live via `notify`; invalid syntax never crashes active sessions and surfaces an inline banner while retaining the last valid configuration.

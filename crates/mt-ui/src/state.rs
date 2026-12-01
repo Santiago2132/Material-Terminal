@@ -8,7 +8,9 @@ use mt_git::{ChangedFile, DiffLine, FileEntry, FilePreview, GitService};
 use mt_history::AsyncHistory;
 use mt_pty::PtySession;
 use mt_vt::GridPoint;
-use mt_workspace::{InstalledAgent, WorkspaceModel, default_session_path, discover_installed_agents};
+use mt_workspace::{
+    InstalledAgent, WorkspaceModel, default_session_path, discover_installed_agents,
+};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -189,7 +191,8 @@ impl MaterialApp {
             let _ = wake_cb_tx.try_send(());
         });
 
-        let (config_manager, config_error) = ConfigManager::load_or_create_default(Some(wake_cb.clone()));
+        let (config_manager, config_error) =
+            ConfigManager::load_or_create_default(Some(wake_cb.clone()));
         let config = config_manager.current();
         let tokens = config_manager.active_tokens();
         let theme = UiTheme::from_tokens(&tokens);

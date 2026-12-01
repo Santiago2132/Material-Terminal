@@ -1,7 +1,7 @@
 //! Read-only projections over `WorkspaceModel`: worktree-nested Space ordering,
 //! sorted Agents list, smart Git tail formatting, and folder display names.
 
-use super::agents::{AgentEntry, AgentSortMode, ActivityStatus};
+use super::agents::{ActivityStatus, AgentEntry, AgentSortMode};
 use super::model::{OrderedSpaceRow, SpaceState, WorkspaceModel};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -68,11 +68,8 @@ impl WorkspaceModel {
     /// Builds sorted entries for the sidebar Agents / Live Activity list.
     pub fn agent_entries(&self) -> Vec<AgentEntry> {
         let focused = self.active_pane_id();
-        let space_names: HashMap<u64, String> = self
-            .spaces
-            .iter()
-            .map(|s| (s.id, s.name.clone()))
-            .collect();
+        let space_names: HashMap<u64, String> =
+            self.spaces.iter().map(|s| (s.id, s.name.clone())).collect();
 
         let mut entries: Vec<AgentEntry> = self
             .panes

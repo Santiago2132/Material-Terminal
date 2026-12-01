@@ -95,7 +95,11 @@ impl MaterialApp {
                         .items_center()
                         .gap(px(10.0))
                         .cursor_pointer()
-                        .bg(if is_sel { t.surface_selected } else { t.popover })
+                        .bg(if is_sel {
+                            t.surface_selected
+                        } else {
+                            t.popover
+                        })
                         .hover(|s| s.bg(t.surface_hover))
                         .on_click(cx.listener(move |app, _, _, cx| {
                             app.execute_palette_cmd(cmd.clone());
@@ -175,7 +179,12 @@ impl MaterialApp {
                                 format!("{query}|")
                             }),
                     )
-                    .child(div().text_size(px(11.0)).text_color(t.fg_subtle).child("Esc")),
+                    .child(
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(t.fg_subtle)
+                            .child("Esc"),
+                    ),
             )
             .child(list)
             .into_any_element();

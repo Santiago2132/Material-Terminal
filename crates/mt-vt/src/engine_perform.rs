@@ -95,7 +95,8 @@ impl Perform for EngineState {
             return;
         }
 
-        self.primary_grid.csi_dispatch(params, intermediates, action);
+        self.primary_grid
+            .csi_dispatch(params, intermediates, action);
 
         if !intermediates.is_empty() || !self.should_capture_block_output() {
             return;
@@ -104,7 +105,11 @@ impl Perform for EngineState {
         match action {
             'm' => apply_sgr_params(&mut self.style, params),
             'K' => {
-                let mode = params.iter().next().and_then(|s| s.first().copied()).unwrap_or(0);
+                let mode = params
+                    .iter()
+                    .next()
+                    .and_then(|s| s.first().copied())
+                    .unwrap_or(0);
                 if let Some(block) = self.active_block_mut() {
                     block.current_line_mut().erase_in_line(mode);
                     block.content_generation = block.content_generation.wrapping_add(1);
@@ -122,7 +127,11 @@ impl Perform for EngineState {
                 }
             }
             'J' => {
-                let mode = params.iter().next().and_then(|s| s.first().copied()).unwrap_or(0);
+                let mode = params
+                    .iter()
+                    .next()
+                    .and_then(|s| s.first().copied())
+                    .unwrap_or(0);
                 if (mode == 2 || mode == 3)
                     && let Some(block) = self.active_block_mut()
                 {

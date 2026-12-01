@@ -40,7 +40,12 @@ impl MaterialApp {
                             .text_color(t.fg)
                             .child("New Terminal"),
                     )
-                    .child(div().text_size(px(11.0)).text_color(t.fg_subtle).child("⌘T")),
+                    .child(
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(t.fg_subtle)
+                            .child("⌘T"),
+                    ),
             )
             .child(
                 div()
@@ -104,7 +109,12 @@ impl MaterialApp {
                             .text_color(if enabled { t.fg } else { t.fg_subtle })
                             .child(agent.name),
                     )
-                    .child(div().text_size(px(10.8)).text_color(t.fg_subtle).child(hint)),
+                    .child(
+                        div()
+                            .text_size(px(10.8))
+                            .text_color(t.fg_subtle)
+                            .child(hint),
+                    ),
             );
         }
 
@@ -135,7 +145,12 @@ impl MaterialApp {
                             .text_color(t.fg)
                             .child("New Space"),
                     )
-                    .child(div().text_size(px(11.0)).text_color(t.fg_subtle).child("⇧⌘N")),
+                    .child(
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(t.fg_subtle)
+                            .child("⇧⌘N"),
+                    ),
             );
 
         let card = div()
@@ -177,7 +192,12 @@ impl MaterialApp {
                             .text_color(t.fg)
                             .child("Rename"),
                     )
-                    .child(div().text_size(px(11.0)).text_color(t.fg_subtle).child("Esc")),
+                    .child(
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(t.fg_subtle)
+                            .child("Esc"),
+                    ),
             )
             .child(
                 div()
@@ -204,12 +224,14 @@ impl MaterialApp {
                     .flex()
                     .justify_end()
                     .gap(px(8.0))
-                    .child(mode_pill("rn-cancel", "Cancel", false, t).on_click(cx.listener(
-                        |app, _, _, cx| {
-                            app.overlay = ActiveOverlay::None;
-                            cx.notify();
-                        },
-                    )))
+                    .child(
+                        mode_pill("rn-cancel", "Cancel", false, t).on_click(cx.listener(
+                            |app, _, _, cx| {
+                                app.overlay = ActiveOverlay::None;
+                                cx.notify();
+                            },
+                        )),
+                    )
                     .child(mode_pill("rn-save", "Save", true, t).on_click(cx.listener(
                         |app, _, _, cx| {
                             app.commit_rename();

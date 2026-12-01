@@ -5,8 +5,8 @@ use crate::icons::{self, icon};
 use crate::state::{ActiveOverlay, MaterialApp};
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Context, InteractiveElement, IntoElement, ParentElement, StatefulInteractiveElement,
-    Styled, div, px,
+    AnyElement, Context, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, div, px,
 };
 use mt_workspace::ActivityStatus;
 
@@ -64,7 +64,8 @@ impl MaterialApp {
                 .child(icon(icons::GIT_BRANCH, 12.0, t.fg_subtle))
                 .child(g.branch.clone());
             if g.ahead > 0 {
-                branch_el = branch_el.child(div().text_color(t.done).child(format!("↑{}", g.ahead)));
+                branch_el =
+                    branch_el.child(div().text_color(t.done).child(format!("↑{}", g.ahead)));
             }
             if g.behind > 0 {
                 branch_el =
@@ -82,12 +83,11 @@ impl MaterialApp {
             .flex()
             .items_center()
             .gap(px(6.0))
-            .child(
-                div()
-                    .size(px(6.0))
-                    .rounded_full()
-                    .bg(if working_count > 0 { t.working } else { t.idle }),
-            )
+            .child(div().size(px(6.0)).rounded_full().bg(if working_count > 0 {
+                t.working
+            } else {
+                t.idle
+            }))
             .child(agent_label);
 
         if needs_count > 0 {

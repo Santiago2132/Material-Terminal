@@ -194,16 +194,43 @@ mod tests {
         let agy = ProgramInfo::classify("agy");
         let now = Instant::now();
         assert_eq!(
-            infer_pane_status(&agy, false, now, false, false, true, ActivityStatus::Idle, None),
+            infer_pane_status(
+                &agy,
+                false,
+                now,
+                false,
+                false,
+                true,
+                ActivityStatus::Idle,
+                None
+            ),
             ActivityStatus::Working
         );
         let old = now - Duration::from_secs(10);
         assert_eq!(
-            infer_pane_status(&agy, false, old, false, true, false, ActivityStatus::Working, None),
+            infer_pane_status(
+                &agy,
+                false,
+                old,
+                false,
+                true,
+                false,
+                ActivityStatus::Working,
+                None
+            ),
             ActivityStatus::Done
         );
         assert_eq!(
-            infer_pane_status(&agy, false, old, true, false, false, ActivityStatus::Idle, None),
+            infer_pane_status(
+                &agy,
+                false,
+                old,
+                true,
+                false,
+                false,
+                ActivityStatus::Idle,
+                None
+            ),
             ActivityStatus::NeedsAttention
         );
     }

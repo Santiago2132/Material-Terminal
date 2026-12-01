@@ -192,23 +192,28 @@ impl MaterialApp {
             )
             // Lazy Copy button: computes plain_output_text ONLY when clicked!
             .child(
-                block_action_btn(("blk-cp", bid), icons::COPY, if has_output { "Copy" } else { "Cmd" }, t)
-                    .on_click(cx.listener(move |app, _, _, cx| {
-                        let text = app.ptys.get(&pane_id).and_then(|pty| {
-                            let eng = pty.engine().lock();
-                            eng.blocks().iter().find(|b| b.id == bid).map(|b| {
-                                if b.has_output() {
-                                    b.plain_output_text()
-                                } else {
-                                    b.command_text.clone()
-                                }
-                            })
-                        });
-                        if let Some(txt) = text {
-                            app.copy_to_clipboard(txt, "block output");
-                            cx.notify();
-                        }
-                    })),
+                block_action_btn(
+                    ("blk-cp", bid),
+                    icons::COPY,
+                    if has_output { "Copy" } else { "Cmd" },
+                    t,
+                )
+                .on_click(cx.listener(move |app, _, _, cx| {
+                    let text = app.ptys.get(&pane_id).and_then(|pty| {
+                        let eng = pty.engine().lock();
+                        eng.blocks().iter().find(|b| b.id == bid).map(|b| {
+                            if b.has_output() {
+                                b.plain_output_text()
+                            } else {
+                                b.command_text.clone()
+                            }
+                        })
+                    });
+                    if let Some(txt) = text {
+                        app.copy_to_clipboard(txt, "block output");
+                        cx.notify();
+                    }
+                })),
             )
             .child(
                 block_action_btn(("blk-run", bid), icons::PLAY, "Run", t).on_click(cx.listener(
@@ -268,8 +273,18 @@ impl MaterialApp {
                     .gap(px(6.0))
                     .font_family(mono.clone())
                     .text_size(px(font_sz))
-                    .child(div().text_color(t.accent).font_weight(FontWeight::BOLD).child(">"))
-                    .child(div().flex_1().text_color(t.fg).child(block.command_text.clone())),
+                    .child(
+                        div()
+                            .text_color(t.accent)
+                            .font_weight(FontWeight::BOLD)
+                            .child(">"),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_color(t.fg)
+                            .child(block.command_text.clone()),
+                    ),
             );
 
         if block.is_collapsed {
@@ -292,12 +307,7 @@ impl MaterialApp {
                 );
             }
         } else if visible_lines > 0 {
-            let styled = build_block_output_styled_text(
-                block,
-                &t,
-                &self.tokens,
-                search_query,
-            );
+            let styled = build_block_output_styled_text(block, &t, &self.tokens, search_query);
             let truncated = visible_lines > MAX_RENDERED_LINES_PER_BLOCK;
             card = card.child(
                 div()

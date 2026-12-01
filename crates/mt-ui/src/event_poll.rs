@@ -168,7 +168,8 @@ impl MaterialApp {
                 } => {
                     if let Some(pty) = self.ptys.get(&pane_id) {
                         let mut eng = pty.engine().lock();
-                        if let Some(b) = eng.blocks_mut().iter_mut().rev().find(|b| b.id == block_id)
+                        if let Some(b) =
+                            eng.blocks_mut().iter_mut().rev().find(|b| b.id == block_id)
                         {
                             b.history_row_id = Some(row_id);
                         }

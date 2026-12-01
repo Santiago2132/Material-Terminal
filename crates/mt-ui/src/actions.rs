@@ -74,7 +74,8 @@ impl MaterialApp {
             Ok(session) => {
                 self.ptys.insert(pane_id, session);
                 self.editors.insert(pane_id, BlockInputState::default());
-                self.block_scroll_handles.insert(pane_id, ScrollHandle::new());
+                self.block_scroll_handles
+                    .insert(pane_id, ScrollHandle::new());
                 self.scroll_offsets.insert(pane_id, 0);
                 self.git.request_repo(pane_id, dir, true);
             }
@@ -210,7 +211,8 @@ impl MaterialApp {
             pty.write_bytes(&bytes);
         } else {
             pty.send_command(&command);
-            self.history.record_command(pane_id, block_id, &command, &cwd);
+            self.history
+                .record_command(pane_id, block_id, &command, &cwd);
             self.git.request_repo(pane_id, cwd, false);
         }
         if let Some(handle) = self.block_scroll_handles.get(&pane_id) {

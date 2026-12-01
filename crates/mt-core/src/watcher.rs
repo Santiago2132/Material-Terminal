@@ -254,7 +254,10 @@ mod tests {
         let (mgr, warn) = ConfigManager::load_or_create_at(path.clone(), None);
         assert!(warn.is_none());
         assert!(path.exists());
-        assert_eq!(mgr.current().resolved_builtin_theme(), BuiltinTheme::AtomSlate);
+        assert_eq!(
+            mgr.current().resolved_builtin_theme(),
+            BuiltinTheme::AtomSlate
+        );
 
         for t in BuiltinTheme::ALL {
             let updated = mgr.set_theme(t).unwrap();

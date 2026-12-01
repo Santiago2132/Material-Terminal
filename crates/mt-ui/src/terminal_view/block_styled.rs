@@ -86,7 +86,7 @@ pub(super) fn render_welcome_card(
         )
 }
 
-pub(super) fn build_block_output_styled_text(
+pub(crate) fn build_block_output_styled_text(
     block: &CommandBlock,
     theme: &UiTheme,
     tokens: &ThemeTokens,

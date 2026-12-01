@@ -34,8 +34,12 @@ impl HistoryStore {
             fs::create_dir_all(parent)
                 .map_err(|e| format!("Failed to create database dir {}: {e}", parent.display()))?;
         }
-        let conn = Connection::open(db_path)
-            .map_err(|e| format!("Failed to open SQLite history at {}: {e}", db_path.display()))?;
+        let conn = Connection::open(db_path).map_err(|e| {
+            format!(
+                "Failed to open SQLite history at {}: {e}",
+                db_path.display()
+            )
+        })?;
         let store = Self { conn };
         store.init_schema()?;
         Ok(store)

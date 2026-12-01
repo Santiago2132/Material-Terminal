@@ -15,10 +15,12 @@ pub mod theme;
 pub mod topbar;
 pub mod workspace_view;
 
+#[cfg(test)]
+mod tests;
+
 use gpui::{
     App, Context, Focusable, InteractiveElement, IntoElement, ParentElement, Render, Styled,
-    TitlebarOptions, Window, WindowBounds, WindowOptions, bounds, div, point, prelude::*, px,
-    size,
+    TitlebarOptions, Window, WindowBounds, WindowOptions, bounds, div, point, prelude::*, px, size,
 };
 use state::MaterialApp;
 

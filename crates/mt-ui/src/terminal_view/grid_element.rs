@@ -137,7 +137,9 @@ impl Element for TerminalGridElement {
         let mut sel_quads = Vec::new();
         let mut lines = Vec::with_capacity(rows);
 
-        let sel_norm = self.selection.map(|(a, b)| if a <= b { (a, b) } else { (b, a) });
+        let sel_norm = self
+            .selection
+            .map(|(a, b)| if a <= b { (a, b) } else { (b, a) });
 
         let (scrollback_len, clamped_offset, mouse_mode, mouse_sgr, cursor) = {
             let mut eng = self.engine.lock();
@@ -245,10 +247,11 @@ impl Element for TerminalGridElement {
                 }
 
                 if !text.is_empty() {
-                    let shaped =
-                        window
-                            .text_system()
-                            .shape_line(SharedString::from(text), font_size_px, &runs);
+                    let shaped = window.text_system().shape_line(
+                        SharedString::from(text),
+                        font_size_px,
+                        &runs,
+                    );
                     lines.push((point(origin.x, y), shaped));
                 }
             }
