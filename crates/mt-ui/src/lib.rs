@@ -19,8 +19,9 @@ pub mod workspace_view;
 mod tests;
 
 use gpui::{
-    App, Context, Focusable, InteractiveElement, IntoElement, ParentElement, Render, Styled,
-    TitlebarOptions, Window, WindowBounds, WindowOptions, bounds, div, point, prelude::*, px, size,
+    App, Context, Focusable, InteractiveElement, IntoElement, ParentElement, QuitMode, Render,
+    Styled, TitlebarOptions, Window, WindowBounds, WindowOptions, bounds, div, point, prelude::*,
+    px, size,
 };
 use state::MaterialApp;
 
@@ -85,31 +86,41 @@ impl Render for MaterialApp {
 
 /// Launches the native pure-Rust GPUI Material Terminal desktop application.
 pub fn run_material_terminal() {
-    gpui_platform::application().run(|cx: &mut App| {
-        let win_bounds = WindowBounds::Windowed(bounds(
-            point(px(120.0), px(60.0)),
-            size(px(1280.0), px(840.0)),
-        ));
-        let titlebar = TitlebarOptions {
-            title: Some("Material Terminal".into()),
-            appears_transparent: true,
-            traffic_light_position: Some(point(px(12.0), px(15.0))),
-        };
-        let options = WindowOptions {
-            window_bounds: Some(win_bounds),
-            titlebar: Some(titlebar),
-            app_owns_titlebar_drag: true,
-            window_min_size: Some(size(px(720.0), px(460.0))),
-            ..WindowOptions::default()
-        };
+    gpui_platform::application()
+        .with_quit_mode(QuitMode::LastWindowClosed)
+        .run(|cx: &mut App| {
+            // Defer window creation by one main-loop turn so `gpui_ce_macos`'s
+            // `did_finish_launching` releases its `MacPlatformState` mutex before
+            // `open_window` locks it (avoids a re-entrant deadlock on macOS).
+            cx.spawn(async move |cx| {
+                cx.update(|cx| {
+                    let win_bounds = WindowBounds::Windowed(bounds(
+                        point(px(120.0), px(60.0)),
+                        size(px(1280.0), px(840.0)),
+                    ));
+                    let titlebar = TitlebarOptions {
+                        title: Some("Material Terminal".into()),
+                        appears_transparent: true,
+                        traffic_light_position: Some(point(px(12.0), px(15.0))),
+                    };
+                    let options = WindowOptions {
+                        window_bounds: Some(win_bounds),
+                        titlebar: Some(titlebar),
+                        app_owns_titlebar_drag: true,
+                        window_min_size: Some(size(px(720.0), px(460.0))),
+                        ..WindowOptions::default()
+                    };
 
-        cx.open_window(options, |window, cx| {
-            let entity = cx.new(MaterialApp::new);
-            let focus = entity.read(cx).focus_handle.clone();
-            window.focus(&focus, cx);
-            entity
-        })
-        .expect("Failed to open Material Terminal window");
-        cx.activate(true);
-    });
+                    cx.open_window(options, |window, cx| {
+                        let entity = cx.new(MaterialApp::new);
+                        let focus = entity.read(cx).focus_handle.clone();
+                        window.focus(&focus, cx);
+                        entity
+                    })
+                    .expect("Failed to open Material Terminal window");
+                    cx.activate(true);
+                });
+            })
+            .detach();
+        });
 }
