@@ -33,5 +33,8 @@ fn spawns_real_shell_and_parses_vte_off_ui_thread() {
         drop(eng);
         thread::sleep(Duration::from_millis(20));
     }
-    assert!(saw, "expected PTY output parsed directly into SharedTerminal");
+    assert!(
+        saw,
+        "expected PTY output parsed directly into SharedTerminal"
+    );
 }

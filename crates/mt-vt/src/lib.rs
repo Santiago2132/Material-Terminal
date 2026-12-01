@@ -14,5 +14,7 @@ pub mod style;
 pub use block::{CommandBlock, CommandStatus, OutputLine, StyledSpan};
 pub use engine::{EngineEvent, TerminalEngine};
 pub use grid::{CursorShape, GridPoint, GridRow, MouseMode, TerminalGrid};
-pub use input::{MouseButton, MouseEventKind, TermKey, TermModifiers, encode_mouse_sgr, encode_term_key};
+pub use input::{
+    MouseButton, MouseEventKind, TermKey, TermModifiers, encode_mouse_sgr, encode_term_key,
+};
 pub use style::{Cell, CellFlags, TermColor, TextStyle, apply_sgr_params, indexed_color_to_rgb};

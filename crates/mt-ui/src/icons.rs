@@ -6,7 +6,11 @@ use gpui::{Hsla, Styled, Svg, px, svg};
 /// Renders a crisp single-color vector icon tinted with `color`.
 #[inline]
 pub fn icon(data: &'static [u8], size_px: f32, color: Hsla) -> Svg {
-    svg().data(data).size(px(size_px)).flex_none().text_color(color)
+    svg()
+        .data(data)
+        .size(px(size_px))
+        .flex_none()
+        .text_color(color)
 }
 
 pub const BRAND_MARK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 10l3 2.5L7 15"/><line x1="13" y1="15" x2="17" y2="15"/></svg>"#;

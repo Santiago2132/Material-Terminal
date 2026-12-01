@@ -2,10 +2,10 @@
 //! - Custom GPU `TerminalGridElement` for Alt Screen TUIs (`agy`, `nvim`, `htop`) and Stream Mode
 //! - Material Tonal Command Blocks timeline + Floating Input Dock for Block Mode.
 
-mod block_styled;
+pub(crate) mod block_styled;
 pub mod blocks_view;
 pub mod grid_element;
-mod grid_mouse;
+pub(crate) mod grid_mouse;
 pub mod input_dock;
 
 use crate::state::MaterialApp;

@@ -23,6 +23,22 @@ pub(super) struct GridMouseContext {
     pub mouse_sgr: bool,
 }
 
+pub(crate) fn clamp_point_to_cell(
+    origin: Point<Pixels>,
+    pos: Point<Pixels>,
+    cell_w: f32,
+    cell_h: f32,
+    max_cols: usize,
+    max_rows: usize,
+) -> (usize, usize) {
+    let col = ((f32::from(pos.x - origin.x)) / cell_w).floor().max(0.0) as usize;
+    let row = ((f32::from(pos.y - origin.y)) / cell_h).floor().max(0.0) as usize;
+    (
+        col.min(max_cols.saturating_sub(1)),
+        row.min(max_rows.saturating_sub(1)),
+    )
+}
+
 pub(super) fn register_grid_mouse_listeners(ctx: GridMouseContext, window: &mut Window) {
     let GridMouseContext {
         pane_id: pid,
@@ -40,17 +56,8 @@ pub(super) fn register_grid_mouse_listeners(ctx: GridMouseContext, window: &mut 
     } = ctx;
 
     let view_start = sb_total.saturating_sub(scroll_offset);
-    let to_cell = move |pos: Point<Pixels>| -> (usize, usize) {
-        let col = ((f32::from(pos.x - origin.x)) / cell_w)
-            .floor()
-            .max(0.0) as usize;
-        let row = ((f32::from(pos.y - origin.y)) / cell_h)
-            .floor()
-            .max(0.0) as usize;
-        (
-            col.min(max_cols.saturating_sub(1)),
-            row.min(max_rows.saturating_sub(1)),
-        )
+    let to_cell = move |pos: Point<Pixels>| {
+        clamp_point_to_cell(origin, pos, cell_w, cell_h, max_cols, max_rows)
     };
 
     let ent_down = entity.clone();

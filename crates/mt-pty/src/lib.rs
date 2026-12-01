@@ -224,8 +224,9 @@ impl PtySession {
                         }
                         Err(err) => {
                             if err.raw_os_error() != Some(5) {
-                                let _ = reader_tx
-                                    .send(PtySemanticEvent::Error(format!("PTY read error: {err}")));
+                                let _ = reader_tx.send(PtySemanticEvent::Error(format!(
+                                    "PTY read error: {err}"
+                                )));
                             }
                             break;
                         }

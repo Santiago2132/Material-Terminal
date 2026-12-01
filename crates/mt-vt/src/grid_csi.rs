@@ -44,7 +44,11 @@ impl TerminalGrid {
                         1 => self.application_cursor_keys = set,
                         25 => self.cursor_visible = set,
                         1000 => {
-                            self.mouse_mode = if set { MouseMode::Normal } else { MouseMode::None };
+                            self.mouse_mode = if set {
+                                MouseMode::Normal
+                            } else {
+                                MouseMode::None
+                            };
                         }
                         1002 => {
                             self.mouse_mode = if set {

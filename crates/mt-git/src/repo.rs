@@ -196,7 +196,13 @@ fn read_ahead_behind(repo_root: &Path) -> (u32, u32) {
 pub fn repo_status_sync(repo_root: &Path) -> Result<Vec<ChangedFile>, String> {
     let out = Command::new("git")
         .args(READ_ONLY_GIT_FLAGS)
-        .args(["status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"])
+        .args([
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--no-renames",
+            "--untracked-files=all",
+        ])
         .current_dir(repo_root)
         .output()
         .map_err(|e| format!("git status failed: {e}"))?;

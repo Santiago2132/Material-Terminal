@@ -110,11 +110,7 @@ impl GitService {
                 });
         }
 
-        Self {
-            tx,
-            rx,
-            repo_cache,
-        }
+        Self { tx, rx, repo_cache }
     }
 
     pub fn cached_repo(&self, dir: &PathBuf) -> Option<Option<GitRepoInfo>> {

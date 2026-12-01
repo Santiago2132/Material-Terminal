@@ -208,7 +208,11 @@ impl MaterialApp {
         let (is_alt, mode, bracketed) = match self.ptys.get(&pid) {
             Some(pty) => {
                 let eng = pty.engine().lock();
-                (eng.is_alt_screen(), eng.mode(), eng.active_grid().bracketed_paste)
+                (
+                    eng.is_alt_screen(),
+                    eng.mode(),
+                    eng.active_grid().bracketed_paste,
+                )
             }
             None => return,
         };

@@ -84,7 +84,8 @@ impl MaterialApp {
                         .when(is_active, |el| el.bg(t.surface_selected))
                         .when(!is_active, |el| el.hover(|s| s.bg(t.surface_hover)))
                         .on_click(cx.listener(move |app, _, _, cx| {
-                            if let Some(pos) = app.workspace.spaces.iter().position(|s| s.id == sid) {
+                            if let Some(pos) = app.workspace.spaces.iter().position(|s| s.id == sid)
+                            {
                                 app.workspace.active_space_idx = pos;
                                 app.refresh_active_inspector();
                                 app.persist_session();
@@ -149,7 +150,8 @@ impl MaterialApp {
                         .justify_center()
                         .hover(|s| s.bg(t.surface_raised))
                         .on_click(cx.listener(move |app, _, _, cx| {
-                            if let Some(sp) = app.workspace.spaces.iter_mut().find(|s| s.id == sid) {
+                            if let Some(sp) = app.workspace.spaces.iter_mut().find(|s| s.id == sid)
+                            {
                                 sp.expanded = !sp.expanded;
                                 app.persist_session();
                                 cx.notify();

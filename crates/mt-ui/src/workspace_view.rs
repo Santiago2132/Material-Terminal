@@ -109,14 +109,17 @@ impl MaterialApp {
             .overflow_hidden()
             .flex()
             .flex_col()
-            .on_mouse_down(MouseButton::Left, cx.listener(move |app, _, window, cx| {
-                if app.workspace.active_pane_id() != Some(pane_id) {
-                    app.workspace.focus_pane(pane_id);
-                    app.refresh_active_inspector();
-                    cx.notify();
-                }
-                window.focus(&app.focus_handle, cx);
-            }))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |app, _, window, cx| {
+                    if app.workspace.active_pane_id() != Some(pane_id) {
+                        app.workspace.focus_pane(pane_id);
+                        app.refresh_active_inspector();
+                        cx.notify();
+                    }
+                    window.focus(&app.focus_handle, cx);
+                }),
+            )
             .child(self.render_pane_header(pane_id, is_focused, pane_count, is_zoomed, cx))
             .child(self.render_pane_content(pane_id, is_focused, cx))
             .into_any_element()
@@ -182,7 +185,11 @@ impl MaterialApp {
                 cx.notify();
             }))
             .child(icon(
-                if is_agent { icons::AGENT } else { icons::TERMINAL },
+                if is_agent {
+                    icons::AGENT
+                } else {
+                    icons::TERMINAL
+                },
                 13.0,
                 if is_focused { t.accent } else { t.fg_subtle },
             ))
@@ -266,7 +273,11 @@ impl MaterialApp {
                     el.child(
                         pane_hdr_btn(
                             ("ph-z", pane_id),
-                            if is_zoomed { icons::UNZOOM } else { icons::ZOOM },
+                            if is_zoomed {
+                                icons::UNZOOM
+                            } else {
+                                icons::ZOOM
+                            },
                             t,
                         )
                         .on_click(cx.listener(move |app, _, _, cx| {

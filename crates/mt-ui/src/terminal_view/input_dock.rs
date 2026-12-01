@@ -166,13 +166,11 @@ impl MaterialApp {
                         .bg(t.accent),
                 );
             }
-            text_row = text_row.child(
-                div().text_color(t.fg_subtle).child(if is_running {
-                    "Send input line to running process…"
-                } else {
-                    "Type a command (Shift+Enter newline, Cmd+K commands)…"
-                }),
-            );
+            text_row = text_row.child(div().text_color(t.fg_subtle).child(if is_running {
+                "Send input line to running process…"
+            } else {
+                "Type a command (Shift+Enter newline, Cmd+K commands)…"
+            }));
         } else {
             if !before.is_empty() {
                 text_row = text_row.child(div().text_color(t.fg).child(before.to_string()));

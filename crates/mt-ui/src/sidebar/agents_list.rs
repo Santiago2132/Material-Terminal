@@ -166,11 +166,13 @@ impl MaterialApp {
                                     .min_w_0()
                                     .truncate()
                                     .text_size(px(12.0))
-                                    .text_color(if item.status == ActivityStatus::Idle && !item.focused {
-                                        t.fg_muted
-                                    } else {
-                                        t.fg
-                                    })
+                                    .text_color(
+                                        if item.status == ActivityStatus::Idle && !item.focused {
+                                            t.fg_muted
+                                        } else {
+                                            t.fg
+                                        },
+                                    )
                                     .child(format!("{} · {}", item.space_name, item.title)),
                             )
                             .when(hovered, |el| {

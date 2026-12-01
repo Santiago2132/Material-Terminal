@@ -231,10 +231,16 @@ impl AppConfig {
             return Err(format!("font.size ({}) must be 8.0..=48.0", self.font.size));
         }
         if !(9.0..=24.0).contains(&self.font.ui_size) {
-            return Err(format!("font.ui_size ({}) must be 9.0..=24.0", self.font.ui_size));
+            return Err(format!(
+                "font.ui_size ({}) must be 9.0..=24.0",
+                self.font.ui_size
+            ));
         }
         if !(1.0..=2.5).contains(&self.font.line_height) {
-            return Err(format!("font.line_height ({}) must be 1.0..=2.5", self.font.line_height));
+            return Err(format!(
+                "font.line_height ({}) must be 1.0..=2.5",
+                self.font.line_height
+            ));
         }
         if self.font.family.trim().is_empty() {
             return Err("font.family cannot be empty".to_string());

@@ -113,12 +113,7 @@ impl MaterialApp {
             }
         }
 
-        let mut container = div()
-            .flex_1()
-            .min_h_0()
-            .flex()
-            .flex_col()
-            .child(tree);
+        let mut container = div().flex_1().min_h_0().flex().flex_col().child(tree);
 
         if let Some(preview) = &self.inspector.preview {
             let preview_name = preview

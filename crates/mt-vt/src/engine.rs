@@ -151,7 +151,8 @@ impl TerminalEngine {
     pub fn process_bytes(&mut self, bytes: &[u8]) -> Vec<EngineEvent> {
         if !bytes.is_empty() {
             self.state.last_output_at = Instant::now();
-            self.state.bytes_processed = self.state.bytes_processed.wrapping_add(bytes.len() as u64);
+            self.state.bytes_processed =
+                self.state.bytes_processed.wrapping_add(bytes.len() as u64);
         }
         self.parser.advance(&mut self.state, bytes);
         std::mem::take(&mut self.state.pending_events)
@@ -257,7 +258,13 @@ impl TerminalEngine {
     }
 
     pub fn toggle_block_collapsed(&mut self, block_id: u64) {
-        if let Some(b) = self.state.blocks.iter_mut().rev().find(|b| b.id == block_id) {
+        if let Some(b) = self
+            .state
+            .blocks
+            .iter_mut()
+            .rev()
+            .find(|b| b.id == block_id)
+        {
             b.is_collapsed = !b.is_collapsed;
         }
     }

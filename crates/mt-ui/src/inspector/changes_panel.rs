@@ -45,7 +45,8 @@ impl MaterialApp {
             );
         } else {
             for (idx, file) in self.inspector.changed_files.iter().enumerate() {
-                let selected = self.inspector.selected_diff_path.as_deref() == Some(file.path.as_str());
+                let selected =
+                    self.inspector.selected_diff_path.as_deref() == Some(file.path.as_str());
                 let badge = file.status_badge();
                 let badge_col = match badge {
                     "A" | "U" => t.done,
@@ -68,7 +69,11 @@ impl MaterialApp {
                         .items_center()
                         .gap(px(7.0))
                         .cursor_pointer()
-                        .bg(if selected { t.surface_selected } else { t.surface })
+                        .bg(if selected {
+                            t.surface_selected
+                        } else {
+                            t.surface
+                        })
                         .hover(|s| s.bg(t.surface_hover))
                         .on_click(cx.listener(move |app, _, _, cx| {
                             app.inspector.selected_diff_path = Some(rel.clone());
@@ -100,7 +105,11 @@ impl MaterialApp {
                                 .px(px(5.0))
                                 .py(px(1.0))
                                 .rounded(px(4.0))
-                                .bg(if is_staged { t.accent_soft } else { t.surface_raised })
+                                .bg(if is_staged {
+                                    t.accent_soft
+                                } else {
+                                    t.surface_raised
+                                })
                                 .text_size(px(10.0))
                                 .text_color(if is_staged { t.accent } else { t.fg_muted })
                                 .hover(|s| s.bg(t.surface_hover))
@@ -163,7 +172,13 @@ impl MaterialApp {
                             .gap(px(6.0))
                             .font_family(mono.clone())
                             .text_size(px(11.0))
-                            .child(div().w(px(30.0)).flex_none().text_color(t.fg_subtle).child(num))
+                            .child(
+                                div()
+                                    .w(px(30.0))
+                                    .flex_none()
+                                    .text_color(t.fg_subtle)
+                                    .child(num),
+                            )
                             .child(div().w(px(10.0)).flex_none().text_color(fg).child(prefix))
                             .child(
                                 div()
@@ -230,7 +245,11 @@ impl MaterialApp {
                     .id("insp-commit-btn")
                     .h(px(28.0))
                     .rounded(px(7.0))
-                    .bg(if can_commit { t.accent } else { t.surface_raised })
+                    .bg(if can_commit {
+                        t.accent
+                    } else {
+                        t.surface_raised
+                    })
                     .flex()
                     .items_center()
                     .justify_center()

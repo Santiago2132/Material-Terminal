@@ -45,7 +45,8 @@ pub struct SpaceState {
 
 impl SpaceState {
     pub fn active_tab_ref(&self) -> Option<&TabState> {
-        self.tabs.get(self.active_tab.min(self.tabs.len().saturating_sub(1)))
+        self.tabs
+            .get(self.active_tab.min(self.tabs.len().saturating_sub(1)))
     }
 
     pub fn active_tab_mut(&mut self) -> Option<&mut TabState> {
@@ -242,14 +243,18 @@ impl WorkspaceModel {
     ) -> Option<(u64, u64)> {
         let s_idx = match space_id {
             Some(id) => self.spaces.iter().position(|s| s.id == id)?,
-            None => self.active_space_idx.min(self.spaces.len().saturating_sub(1)),
+            None => self
+                .active_space_idx
+                .min(self.spaces.len().saturating_sub(1)),
         };
         let sid = self.spaces.get(s_idx)?.id;
         let tab_id = self.alloc_id();
         let pane_id = self.alloc_id();
 
-        self.panes
-            .insert(pane_id, PaneMeta::new(pane_id, sid, tab_id, dir, program, mode));
+        self.panes.insert(
+            pane_id,
+            PaneMeta::new(pane_id, sid, tab_id, dir, program, mode),
+        );
 
         let space = &mut self.spaces[s_idx];
         space.tabs.push(TabState {
@@ -301,7 +306,11 @@ impl WorkspaceModel {
         let Some(s_idx) = self.spaces.iter().position(|s| s.id == meta.space_id) else {
             return vec![pane_id];
         };
-        let Some(t_idx) = self.spaces[s_idx].tabs.iter().position(|t| t.id == meta.tab_id) else {
+        let Some(t_idx) = self.spaces[s_idx]
+            .tabs
+            .iter()
+            .position(|t| t.id == meta.tab_id)
+        else {
             return vec![pane_id];
         };
 
@@ -336,18 +345,24 @@ impl WorkspaceModel {
     }
 
     pub fn active_space(&self) -> Option<&SpaceState> {
-        self.spaces
-            .get(self.active_space_idx.min(self.spaces.len().saturating_sub(1)))
+        self.spaces.get(
+            self.active_space_idx
+                .min(self.spaces.len().saturating_sub(1)),
+        )
     }
 
     pub fn active_space_mut(&mut self) -> Option<&mut SpaceState> {
-        let idx = self.active_space_idx.min(self.spaces.len().saturating_sub(1));
+        let idx = self
+            .active_space_idx
+            .min(self.spaces.len().saturating_sub(1));
         self.active_space_idx = idx;
         self.spaces.get_mut(idx)
     }
 
     pub fn active_pane_id(&self) -> Option<u64> {
-        self.active_space()?.active_tab_ref().map(|t| t.focused_pane)
+        self.active_space()?
+            .active_tab_ref()
+            .map(|t| t.focused_pane)
     }
 
     pub fn focus_pane(&mut self, pane_id: u64) -> bool {

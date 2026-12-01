@@ -200,10 +200,10 @@ pub struct ThemeTokens {
 }
 
 pub(crate) const DEFAULT_SPACE_ACCENTS: [Rgb; 6] = [
-    Rgb::new(34, 169, 154), // Teal
-    Rgb::new(227, 129, 79), // Warm Terracotta
-    Rgb::new(91, 141, 239), // Cobalt Blue
+    Rgb::new(34, 169, 154),  // Teal
+    Rgb::new(227, 129, 79),  // Warm Terracotta
+    Rgb::new(91, 141, 239),  // Cobalt Blue
     Rgb::new(139, 124, 246), // Soft Iris
-    Rgb::new(63, 174, 106), // Sage Green
+    Rgb::new(63, 174, 106),  // Sage Green
     Rgb::new(217, 100, 154), // Dusty Rose
 ];

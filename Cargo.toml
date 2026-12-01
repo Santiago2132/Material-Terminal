@@ -24,6 +24,7 @@ mt-pty = { path = "crates/mt-pty" }
 mt-history = { path = "crates/mt-history" }
 mt-git = { path = "crates/mt-git" }
 mt-workspace = { path = "crates/mt-workspace" }
+mt-ui = { path = "crates/mt-ui" }
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
 serde = { version = "1.0", features = ["derive"] }
@@ -45,36 +46,21 @@ similar = "2.7"
 
 [package]
 name = "material-terminal"
-version = "0.1.0"
-edition = "2024"
-authors = ["Santiago Maldonado Rojas <santiagomaldonadorojas64@gmail.com>"]
-description = "A native GPU-accelerated, Warp-inspired block terminal with Material Design 3 clarity written in Rust"
-license = "MIT"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "A 100% pure-Rust GPU-accelerated Material Tonal Craft terminal workspace with Hybrid Blocks, Spaces, CLI Agents, and native Git inspector"
 repository = "https://github.com/Santiago2132/Material-Terminal"
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = [
-    "accesskit",
-    "clipboard",
-    "default_fonts",
-    "links",
-    "system_fonts",
-    "wayland",
-    "wgpu",
-    "x11",
-] }
-egui = "0.37"
-portable-pty = { workspace = true }
-vte = { workspace = true }
-crossbeam-channel = { workspace = true }
-serde = { workspace = true }
-toml = { workspace = true }
-notify = { workspace = true }
-rusqlite = { workspace = true }
-fuzzy-matcher = { workspace = true }
-dirs = { workspace = true }
-arboard = { workspace = true }
-unicode-width = { workspace = true }
+mt-core.workspace = true
+mt-vt.workspace = true
+mt-pty.workspace = true
+mt-history.workspace = true
+mt-git.workspace = true
+mt-workspace.workspace = true
+mt-ui.workspace = true
 
 [profile.release]
 opt-level = 3

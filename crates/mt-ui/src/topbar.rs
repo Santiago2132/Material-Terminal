@@ -48,9 +48,7 @@ impl MaterialApp {
             } else {
                 title
             };
-            let tab_status = lead_meta
-                .map(|m| m.status)
-                .unwrap_or(ActivityStatus::Idle);
+            let tab_status = lead_meta.map(|m| m.status).unwrap_or(ActivityStatus::Idle);
             let tid = tab.id;
             let focus_pid = tab.focused_pane;
             let custom_draft = tab.custom_name.clone().unwrap_or_default();
@@ -68,25 +66,36 @@ impl MaterialApp {
                     .cursor_pointer()
                     .border_1()
                     .border_color(if is_active { t.border } else { t.chrome })
-                    .bg(if is_active { t.surface_raised } else { t.chrome })
+                    .bg(if is_active {
+                        t.surface_raised
+                    } else {
+                        t.chrome
+                    })
                     .hover(|s| s.bg(t.surface_hover))
-                    .on_mouse_down(MouseButton::Left, cx.listener(move |app, ev: &gpui::MouseDownEvent, _, cx| {
-                        if ev.click_count >= 2 {
-                            app.overlay = ActiveOverlay::Rename {
-                                target: RenameTarget::Tab(tid),
-                                draft: custom_draft.clone(),
-                            };
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |app, ev: &gpui::MouseDownEvent, _, cx| {
+                            if ev.click_count >= 2 {
+                                app.overlay = ActiveOverlay::Rename {
+                                    target: RenameTarget::Tab(tid),
+                                    draft: custom_draft.clone(),
+                                };
+                                cx.notify();
+                                return;
+                            }
+                            if let Some(sp) = app.workspace.active_space_mut() {
+                                sp.active_tab = idx;
+                            }
+                            app.refresh_active_inspector();
                             cx.notify();
-                            return;
-                        }
-                        if let Some(sp) = app.workspace.active_space_mut() {
-                            sp.active_tab = idx;
-                        }
-                        app.refresh_active_inspector();
-                        cx.notify();
-                    }))
+                        }),
+                    )
                     .child(icon(
-                        if is_agent { icons::AGENT } else { icons::TERMINAL },
+                        if is_agent {
+                            icons::AGENT
+                        } else {
+                            icons::TERMINAL
+                        },
                         13.0,
                         if is_active { t.accent } else { t.fg_subtle },
                     ))
@@ -207,6 +216,10 @@ fn inspector_toggle_btn(
         .text_size(px(12.0))
         .text_color(if active { t.fg } else { t.fg_muted })
         .hover(|s| s.bg(t.surface_hover))
-        .child(icon(svg_data, 13.0, if active { t.accent } else { t.fg_muted }))
+        .child(icon(
+            svg_data,
+            13.0,
+            if active { t.accent } else { t.fg_muted },
+        ))
         .child(label)
 }
