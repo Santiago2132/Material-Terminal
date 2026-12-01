@@ -1,0 +1,15 @@
+[package]
+name = "mt-workspace"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "UI-agnostic workspace model: Spaces, worktree nesting, split-pane tree, agent monitor, and session restore"
+
+[dependencies]
+dirs.workspace = true
+mt-core.workspace = true
+mt-git.workspace = true
+mt-pty.workspace = true
+serde.workspace = true
+serde_json.workspace = true

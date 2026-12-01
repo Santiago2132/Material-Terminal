@@ -1,0 +1,13 @@
+[package]
+name = "mt-git"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Non-blocking native Rust Git metadata, worktree, file browser, and diff service"
+
+[dependencies]
+crossbeam-channel.workspace = true
+ignore.workspace = true
+parking_lot.workspace = true
+similar.workspace = true
