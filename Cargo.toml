@@ -8,6 +8,7 @@ members = [
     "crates/mt-history",
     "crates/mt-git",
     "crates/mt-workspace",
+    "crates/mt-ui",
 ]
 
 [workspace.package]
@@ -20,7 +21,11 @@ license = "MIT"
 mt-core = { path = "crates/mt-core" }
 mt-vt = { path = "crates/mt-vt" }
 mt-pty = { path = "crates/mt-pty" }
+mt-history = { path = "crates/mt-history" }
 mt-git = { path = "crates/mt-git" }
+mt-workspace = { path = "crates/mt-workspace" }
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "0.9"
