@@ -1,0 +1,15 @@
+[package]
+name = "mt-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "UI-agnostic configuration, Material Tonal Craft themes, and hot-reload manager for Material Terminal"
+
+[dependencies]
+crossbeam-channel.workspace = true
+dirs.workspace = true
+notify.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+toml.workspace = true
