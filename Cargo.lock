@@ -1969,6 +1969,51 @@ dependencies = [
 ]
 
 [[package]]
+name = "mt-core"
+version = "0.2.0"
+dependencies = [
+ "crossbeam-channel",
+ "dirs",
+ "notify",
+ "parking_lot",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "mt-history"
+version = "0.2.0"
+dependencies = [
+ "crossbeam-channel",
+ "dirs",
+ "mt-core",
+ "parking_lot",
+ "rusqlite",
+]
+
+[[package]]
+name = "mt-pty"
+version = "0.2.0"
+dependencies = [
+ "crossbeam-channel",
+ "dirs",
+ "libc",
+ "mt-core",
+ "mt-vt",
+ "parking_lot",
+ "portable-pty",
+]
+
+[[package]]
+name = "mt-vt"
+version = "0.2.0"
+dependencies = [
+ "mt-core",
+ "unicode-width",
+ "vte",
+]
+
+[[package]]
 name = "naga"
 version = "30.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

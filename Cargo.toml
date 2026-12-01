@@ -1,3 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    ".",
+    "crates/mt-core",
+    "crates/mt-vt",
+    "crates/mt-pty",
+    "crates/mt-history",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+authors = ["Santiago Maldonado Rojas <santiagomaldonadorojas64@gmail.com>"]
+license = "MIT"
+
+[workspace.dependencies]
+mt-core = { path = "crates/mt-core" }
+mt-vt = { path = "crates/mt-vt" }
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.9"
+notify = "8.0"
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+dirs = "6.0"
+vte = "0.15"
+unicode-width = "0.2"
+portable-pty = "0.9"
+rusqlite = { version = "0.39", features = ["bundled"] }
+fuzzy-matcher = "0.3"
+arboard = "3.7"
+libc = "0.2"
+
 [package]
 name = "material-terminal"
 version = "0.1.0"
@@ -19,17 +52,17 @@ eframe = { version = "0.37", default-features = false, features = [
     "x11",
 ] }
 egui = "0.37"
-portable-pty = "0.9"
-vte = "0.15"
-crossbeam-channel = "0.5"
-serde = { version = "1.0", features = ["derive"] }
-toml = "0.9"
-notify = "8.0"
-rusqlite = { version = "0.39", features = ["bundled"] }
-fuzzy-matcher = "0.3"
-dirs = "6.0"
-arboard = "3.7"
-unicode-width = "0.2"
+portable-pty = { workspace = true }
+vte = { workspace = true }
+crossbeam-channel = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+notify = { workspace = true }
+rusqlite = { workspace = true }
+fuzzy-matcher = { workspace = true }
+dirs = { workspace = true }
+arboard = { workspace = true }
+unicode-width = { workspace = true }
 
 [profile.release]
 opt-level = 3

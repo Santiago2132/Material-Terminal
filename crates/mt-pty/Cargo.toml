@@ -1,0 +1,16 @@
+[package]
+name = "mt-pty"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Non-blocking PTY engine with in-thread VTE parsing, 120Hz wake coalescing, and foreground agent detection"
+
+[dependencies]
+crossbeam-channel.workspace = true
+dirs.workspace = true
+libc.workspace = true
+mt-core.workspace = true
+mt-vt.workspace = true
+parking_lot.workspace = true
+portable-pty.workspace = true
