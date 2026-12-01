@@ -6,6 +6,8 @@ members = [
     "crates/mt-vt",
     "crates/mt-pty",
     "crates/mt-history",
+    "crates/mt-git",
+    "crates/mt-workspace",
 ]
 
 [workspace.package]
@@ -17,7 +19,10 @@ license = "MIT"
 [workspace.dependencies]
 mt-core = { path = "crates/mt-core" }
 mt-vt = { path = "crates/mt-vt" }
+mt-pty = { path = "crates/mt-pty" }
+mt-git = { path = "crates/mt-git" }
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 toml = "0.9"
 notify = "8.0"
 crossbeam-channel = "0.5"
@@ -30,6 +35,8 @@ rusqlite = { version = "0.39", features = ["bundled"] }
 fuzzy-matcher = "0.3"
 arboard = "3.7"
 libc = "0.2"
+ignore = "0.4"
+similar = "2.7"
 
 [package]
 name = "material-terminal"
