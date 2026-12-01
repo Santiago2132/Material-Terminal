@@ -1,0 +1,21 @@
+[package]
+name = "mt-ui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Native pure-Rust GPUI interface with Material Tonal Craft design system for Material Terminal"
+
+[dependencies]
+arboard.workspace = true
+crossbeam-channel.workspace = true
+dirs.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+mt-core.workspace = true
+mt-git.workspace = true
+mt-history.workspace = true
+mt-pty.workspace = true
+mt-vt.workspace = true
+mt-workspace.workspace = true
+parking_lot.workspace = true
