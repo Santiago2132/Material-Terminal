@@ -10,6 +10,7 @@ description = "Native pure-Rust GPUI interface with Material Tonal Craft design 
 arboard.workspace = true
 crossbeam-channel.workspace = true
 dirs.workspace = true
+fuzzy-matcher.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 mt-core.workspace = true
