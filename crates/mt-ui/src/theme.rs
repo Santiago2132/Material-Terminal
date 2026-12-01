@@ -1,6 +1,9 @@
 //! Material Tonal Craft GPUI color palette adapter and ANSI SGR color resolver.
 
-use gpui::{Hsla, rgb, rgb_to_hsla};
+use gpui::{
+    Font, FontFallbacks, FontFeatures, FontStyle, FontWeight, Hsla, StrikethroughStyle, TextRun,
+    UnderlineStyle, font, px, rgb, rgb_to_hsla,
+};
 use mt_core::{Rgb, ThemeTokens};
 use mt_vt::{TermColor, TextStyle};
 
@@ -111,5 +114,54 @@ impl UiTheme {
         }
         let bg = bg_opt.map(to_hsla);
         (fg, bg)
+    }
+}
+
+/// Constructs a monospace GPUI `Font` with optional ligatures and crisp OS fallbacks.
+pub fn build_mono_font(family: &str, ligatures: bool) -> Font {
+    let mut f = font(family.to_string());
+    if !ligatures {
+        f.features = FontFeatures::disable_ligatures();
+    }
+    f.fallbacks = Some(FontFallbacks::from_fonts(vec![
+        "SF Mono".to_string(),
+        "Menlo".to_string(),
+        "Monaco".to_string(),
+        "Apple Color Emoji".to_string(),
+    ]));
+    f
+}
+
+/// Converts a terminal `TextStyle` run into a GPUI `TextRun` with real bold/italic/underline/strike.
+pub fn make_text_run(
+    len: usize,
+    style: TextStyle,
+    base_font: &Font,
+    theme: &UiTheme,
+    tokens: &ThemeTokens,
+) -> TextRun {
+    let (fg, _) = theme.resolve_cell_colors(style, tokens);
+    let mut run_font = base_font.clone();
+    if style.is_bold() {
+        run_font.weight = FontWeight::BOLD;
+    }
+    if style.is_italic() {
+        run_font.style = FontStyle::Italic;
+    }
+    TextRun {
+        len,
+        font: run_font,
+        color: fg,
+        background_color: None,
+        underline: style.is_underline().then(|| UnderlineStyle {
+            thickness: px(1.0),
+            color: Some(fg),
+            wavy: false,
+        }),
+        strikethrough: style.is_strikethrough().then(|| StrikethroughStyle {
+            thickness: px(1.0),
+            color: Some(fg),
+        }),
+        letter_spacing: None,
     }
 }
