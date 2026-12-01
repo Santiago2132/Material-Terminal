@@ -117,6 +117,11 @@ impl MaterialApp {
                     cx.notify();
                     return;
                 }
+                "q" => {
+                    self.persist_session();
+                    cx.quit();
+                    return;
+                }
                 "]" | "[" => {
                     let forward = key == "]";
                     if let Some(sp) = self.workspace.active_space_mut()
