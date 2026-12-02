@@ -1,35 +1,66 @@
-[package]
-name = "material-terminal"
-version = "0.1.0"
+[workspace]
+resolver = "2"
+members = [
+    ".",
+    "crates/mt-core",
+    "crates/mt-vt",
+    "crates/mt-pty",
+    "crates/mt-history",
+    "crates/mt-git",
+    "crates/mt-workspace",
+    "crates/mt-ui",
+]
+
+[workspace.package]
+version = "0.2.0"
 edition = "2024"
 authors = ["Santiago Maldonado Rojas <santiagomaldonadorojas64@gmail.com>"]
-description = "A native GPU-accelerated, Warp-inspired block terminal with Material Design 3 clarity written in Rust"
 license = "MIT"
+
+[workspace.dependencies]
+mt-core = { path = "crates/mt-core" }
+mt-vt = { path = "crates/mt-vt" }
+mt-pty = { path = "crates/mt-pty" }
+mt-history = { path = "crates/mt-history" }
+mt-git = { path = "crates/mt-git" }
+mt-workspace = { path = "crates/mt-workspace" }
+mt-ui = { path = "crates/mt-ui" }
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.9"
+notify = "8.0"
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+dirs = "6.0"
+vte = "0.15"
+unicode-width = "0.2"
+portable-pty = "0.9"
+rusqlite = { version = "0.39", features = ["bundled"] }
+fuzzy-matcher = "0.3"
+arboard = "3.7"
+libc = "0.2"
+ignore = "0.4"
+similar = "2.7"
+
+[package]
+name = "material-terminal"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "A 100% pure-Rust GPU-accelerated Material Tonal Craft terminal workspace with Hybrid Blocks, Spaces, CLI Agents, and native Git inspector"
 repository = "https://github.com/Santiago2132/Material-Terminal"
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = [
-    "accesskit",
-    "clipboard",
-    "default_fonts",
-    "links",
-    "system_fonts",
-    "wayland",
-    "wgpu",
-    "x11",
-] }
-egui = "0.37"
-portable-pty = "0.9"
-vte = "0.15"
-crossbeam-channel = "0.5"
-serde = { version = "1.0", features = ["derive"] }
-toml = "0.9"
-notify = "8.0"
-rusqlite = { version = "0.39", features = ["bundled"] }
-fuzzy-matcher = "0.3"
-dirs = "6.0"
-arboard = "3.7"
-unicode-width = "0.2"
+mt-core.workspace = true
+mt-vt.workspace = true
+mt-pty.workspace = true
+mt-history.workspace = true
+mt-git.workspace = true
+mt-workspace.workspace = true
+mt-ui.workspace = true
 
 [profile.release]
 opt-level = 3

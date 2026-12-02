@@ -1,0 +1,12 @@
+[package]
+name = "mt-vt"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "High-performance VT/ANSI terminal grid, scrollback ring buffer, and OSC 133 block engine"
+
+[dependencies]
+mt-core.workspace = true
+unicode-width.workspace = true
+vte.workspace = true

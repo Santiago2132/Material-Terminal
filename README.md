@@ -1,7 +1,6 @@
 <div align="center">
 
-<!-- Guarda la imagen del banner en assets/banner.png dentro de tu repositorio -->
-<img src="assets/banner.png" alt="Material Terminal Banner" width="100%" />
+<img src="icono-material-terminal.jpg" alt="Material Terminal Icon" width="160" />
 
 # Material Terminal `v0.1.0-beta`
 
