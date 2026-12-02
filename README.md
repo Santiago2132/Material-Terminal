@@ -1,111 +1,177 @@
-# Material Terminal (`v0.2.0`)
+<div align="center">
 
-A **100% pure-Rust**, GPU-accelerated developer terminal workspace combining **Material Tonal Craft** visual clarity, **Hybrid Command Blocks + Direct Stream Mode**, **Spaces & CLI Agents**, and a native **Files + Git Changes** inspector — zero WebView, zero Electron, zero telemetry.
+<img src="icono-material-terminal.jpg" alt="Material Terminal Icon" width="160" />
 
-Powered by a modular 7-crate Rust workspace (`mt-core`, `mt-vt`, `mt-pty`, `mt-history`, `mt-git`, `mt-workspace`, `mt-ui`) rendered directly on Metal/Vulkan via `gpui-ce 0.3`.
+# Material Terminal `v0.1.0-beta`
+
+**A native GPU-accelerated, Warp-inspired block terminal emulator written in Rust with Material Design 3 surface clarity, zero bloat, and zero telemetry.**
+
+<p>
+  <a href="https://github.com/Santiago2132/Material-Terminal/releases">
+    <img src="https://img.shields.io/badge/version-v0.1.0--beta-blue?style=for-the-badge&logo=github" alt="Version" />
+  </a>
+  <a href="https://www.rust-lang.org/">
+    <img src="https://img.shields.io/badge/Rust-2024_Edition-orange?style=for-the-badge&logo=rust" alt="Rust" />
+  </a>
+  <a href="https://wgpu.rs/">
+    <img src="https://img.shields.io/badge/GPU-wgpu_(Metal_%7C_Vulkan_%7C_DX12)-blueviolet?style=for-the-badge" alt="wgpu" />
+  </a>
+  <a href="#license">
+    <img src="https://img.shields.io/badge/License-MIT_%7C_Apache--2.0-green?style=for-the-badge" alt="License" />
+  </a>
+</p>
+
+<p>
+  <a href="#core-features">Features</a> &bull;
+  <a href="#architecture">Architecture</a> &bull;
+  <a href="#customization">Customization</a> &bull;
+  <a href="#keyboard-shortcuts">Shortcuts</a> &bull;
+  <a href="#build--run">Build & Run</a>
+</p>
+
+</div>
 
 ---
 
-## Highlights
+## Tech Stack
 
-- **100% Pure Rust GPU Performance:**
-  - **Off-UI-Thread VTE Parsing:** Each PTY reader thread parses escape sequences directly into `Arc<Mutex<TerminalEngine>>` with 120 Hz wake coalescing (no raw byte channel copies on the UI thread).
-  - **16-Byte Packed `Cell` + O(1) Ring Buffers:** `VecDeque` scrollback & block line ring buffers, `CSI ?2026h/l` Synchronized Output (zero mid-frame tearing), SGR 1006 mouse tracking, `DECSCUSR` cursor styles, and CoreText/DirectWrite line shaping with coalesced GPU background quads.
-  - **Zero-Lag Autocomplete:** Async background SQLite worker + 2,000-entry RAM prefix cache (`<20µs` instant history ghost suffix) + async filesystem path completion.
-- **Hybrid Block Mode & Direct Stream Mode (`Cmd+Shift+M`):**
-  - **Material Command Blocks (`OSC 133` + `OSC 7`):** Non-invasive `zsh`, `bash`, and `fish` hooks capture each command inside an elevated Material card with CWD, Git branch pill, ANSI TrueColor output, duration, status accent bar, and hover actions (**Copy Command**, **Copy Output**, **Re-run**, **Collapse/Expand**).
-  - **Floating Multiline Input Dock:** Supports multiline editing (`Shift+Enter`), word deletion (`Option+Backspace`), history navigation (`Up`/`Down`), inline ghost autocomplete (`Tab`/`Right`), and live stdin forwarding while commands run.
-  - **Seamless Alt-Screen & Stream Mode:** Interactive TUIs & CLI agents (`agy`, `claude`, `codex`, `nvim`, `htop`, `less`) automatically take full GPU `CellGrid` ownership on `CSI ?1049h` and restore Block Mode on exit.
-- **Spaces, Worktrees & Live CLI Agents Sidebar (`Cmd+B`):**
-  - Collapsible **Spaces Tree** (268px ↔ compact icon rail) with deterministic 6-color avatars, automatic linked Git worktree nesting, silent Git branch/status tail, and quick tab/pane switching.
-  - **Live Agents Panel:** Native OS foreground process inspection (`tcgetpgrp` + `proc_name`/`/proc`) classifies shells, CLI AI agents, editors, and TUIs and infers `Needs Attention`, `Done`, `Working`, and `Idle` states with elapsed timers.
-  - **Quick Launcher (`+`):** Auto-discovers installed CLI agents on `$PATH` with `1–9` instant keyboard shortcuts.
-- **Native Files & Git Changes Drawer (`Cmd+Shift+E` / `Cmd+Shift+G`):**
-  - **Files Browser:** `.gitignore`-aware lazy directory tree (`ignore`) with bounded UTF-8 file preview.
-  - **Git Changes:** Lock-free (`--no-optional-locks`) modified/staged/untracked list, inline unified diff (`similar`), one-click stage/unstage, and built-in commit composer.
-- **Material Tonal Craft Themes & Fail-Safe Hot Reload:**
-  - 8 curated built-in palettes: **Atom Slate** (default), **Obsidian Craft**, **Tokyo Night**, **Teal Frost**, **Catppuccin Mocha**, **Dracula**, **Gruvbox Dark**, and **Porcelain Light** — plus custom `~/.config/material-terminal/themes/*.toml` themes.
-  - Real-time `notify` watching on `~/.config/material-terminal/config.toml` with atomic fallback on syntax errors.
+Built from the ground up for maximum frame-pacing responsiveness and minimal memory footprint:
+
+* **Rendering & UI:** `eframe` + `egui` powered by `wgpu` (native **Metal** on macOS, **Vulkan / DX12** on Linux & Windows)
+* **Terminal Emulation:** `portable-pty` + `vte` state-machine parser
+* **Persistence & Search:** Bundled `rusqlite` history + `fuzzy-matcher` (`SkimMatcherV2`)
+* **Configuration:** Live file-system watching via `notify`
 
 ---
 
-## Workspace Architecture
+## Core Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Structured Command Blocks</h3>
+      <ul>
+        <li><b>Non-Invasive Hooks (<code>OSC 133</code> + <code>OSC 7</code>):</b> Injected cleanly at session launch for <code>zsh</code> and <code>bash</code> without modifying <code>~/.zshrc</code> or <code>~/.bashrc</code>.</li>
+        <li><b>Elevated Material Cards:</b> Displays working directory, async Git branch badge, TrueColor/256-color/SGR output, execution duration pill, and live status bar (<code>Running</code>, <code>Success</code>, <code>Error</code>).</li>
+        <li><b>Quick Hover Actions:</b> One-click <b>Copy Command</b>, <b>Copy Output</b>, <b>Re-run</b>, and <b>Collapse / Expand</b>.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Anchored Multiline Editor</h3>
+      <ul>
+        <li><b>Rich Composition:</b> Bottom-docked editor supporting multiline input (<code>Shift+Enter</code>), mouse cursor placement, <code>Shift + Arrows</code> selection, and <code>Option/Alt + Backspace</code> word deletion.</li>
+        <li><b>Ghost-Text Autocomplete:</b> Inline suggestions (<code>Tab</code> / <code>Right</code>) backed by local SQLite command history and filesystem path matching.</li>
+        <li><b>Smart Stdin Forwarding:</b> Automatic forwarding while foreground processes run, with instant <code>Ctrl+C</code> interrupt and <code>Ctrl+D</code> EOF.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Workspaces, Splits & Fuzzy Palette</h3>
+      <ul>
+        <li><b>Recursive Split Panes:</b> Minimalist tab strip with draggable vertical (<code>Cmd+D</code>) and horizontal (<code>Cmd+Shift+D</code>) splits, each owning an independent PTY.</li>
+        <li><b>Command Palette (<code>Cmd+K</code>):</b> Fuzzy-search commands, switch themes on the fly, split panes, clear blocks, or re-run SQLite history.</li>
+        <li><b>Inline Block Search (<code>Cmd+F</code>):</b> Real-time match highlighting with Next/Previous navigation.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Alt Screen & Fail-Safe Config</h3>
+      <ul>
+        <li><b>Seamless TUI Support (<code>CSI ?1049h/l</code>):</b> Full-pane cell grid with VT key forwarding for <code>vim</code>, <code>nano</code>, <code>htop</code>, and <code>less</code>, restoring your block timeline on exit.</li>
+        <li><b>Fail-Safe Hot-Reload:</b> Invalid edits to <code>config.toml</code> never crash active sessions—the last valid state stays active with a diagnostic banner.</li>
+        <li><b>6 Built-In Themes:</b> <i>Obsidian</i>, <i>Tokyo Night</i>, <i>Teal Frost</i>, <i>Catppuccin Mocha</i>, <i>Dracula</i>, and <i>Gruvbox Dark</i>.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Architecture
 
 ```text
 src/
-├── main.rs                    # Native GPUI desktop binary entrypoint
-└── lib.rs                     # Workspace crate re-exports
-crates/
-├── mt-core/                   # AppConfig schema, 8 curated + custom TOML themes, notify hot-reload
-├── mt-vt/                     # 16-byte Cell grid, O(1) ring buffers, OSC 133/7/0/8, CSI ?2026, SGR 1006
-├── mt-pty/                    # portable-pty, reader-thread VTE parser, zsh/bash/fish hooks, fg process probe
-├── mt-history/                # Async SQLite store + RAM prefix cache + background path autocomplete
-├── mt-git/                    # Fast .git/HEAD reader, lock-free status/diff, .gitignore tree, GitService
-├── mt-workspace/              # Spaces, Tabs, recursive PaneTree + zoom, Agent activity, JSON session save/restore
-└── mt-ui/                     # Pure-Rust GPUI Material Tonal Craft shell, GPU grid, Blocks, Inspector, Overlays
-```
+├── main.rs                 # Native wgpu/eframe window bootstrap
+├── app.rs                  # Workspace tabs, split-pane binary tree, shortcuts, event polling
+├── config.rs               # AppConfig TOML schema, validation, themes, notify hot-reload
+├── history/
+│   └── mod.rs              # Local SQLite persistence (rusqlite bundled) & ghost autocomplete
+├── pty/
+│   ├── mod.rs              # Non-blocking portable-pty reader/writer/resize threads
+│   └── shell_hooks.rs      # Non-invasive zsh & bash OSC 133 (A/B/C/D) + OSC 7 wrappers
+├── terminal/
+│   └── mod.rs              # SGR parser, Alternate Screen cell grid, VT key encoder
+├── blocks/
+│   └── mod.rs              # CommandBlock model, vte::Perform parser, async Git detector
+└── ui/
+    ├── mod.rs              # Tab bar, recursive split layout, search bar, Alt Screen renderer
+    ├── block_view.rs       # Material CommandBlock cards & ANSI LayoutJob highlighting
+    ├── input_editor.rs     # Anchored multiline editor, selection, history & ghost text
+    ├── command_palette.rs  # Fuzzy Command Palette modal (SkimMatcherV2)
+    └── theme.rs            # Material Design 3 surface tokens & system font loader
 
-See [VISION.md](VISION.md) and [AGENTS.md](AGENTS.md) for engineering invariants (including the strict ≤ 400-line file limit and UI-agnostic core guarantees).
 
----
-
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-| --- | --- |
-| `Cmd+K` / `Ctrl+Shift+P` | Fuzzy Command Palette (actions, themes, agents, spaces, SQLite history) |
-| `Cmd+T` | New Terminal Tab in Active Space |
-| `Cmd+Shift+N` | New Project Space |
-| `Cmd+W` | Close Active Pane / Tab |
-| `Cmd+D` / `Cmd+Shift+D` | Split Pane Vertically / Horizontally |
-| `Cmd+Shift+Enter` | Toggle Zoom Active Split Pane |
-| `Cmd+]` / `Cmd+[` | Cycle Focus Across Split Panes |
-| `Cmd+1` .. `Cmd+9` | Switch Tab in Active Space |
-| `Cmd+Shift+M` | Toggle Active Pane Between **Blocks** and **Stream** Mode |
-| `Cmd+B` | Collapse / Expand Left Spaces & Agents Sidebar |
-| `Cmd+Shift+E` | Toggle Right **Files** Inspector Drawer |
-| `Cmd+Shift+G` | Toggle Right **Git Changes** Inspector Drawer |
-| `Cmd+F` | Find in Command Blocks |
-| `Cmd+L` | Clear Completed Blocks |
-| `Cmd+,` | Open Settings & Theme Picker Modal |
-| `Enter` / `Shift+Enter` | Run Command / Insert Newline (Block Dock) |
-| `Tab` / `Right Arrow` | Accept Ghost Autocomplete |
-| `Up` / `Down` | Navigate Command History |
-| `Option + Backspace` | Delete Previous Word |
-| `Ctrl+C` / `Ctrl+D` | Interrupt / EOF Running Process |
+> For architectural invariants and contribution rules, check out [`VISION.md`](VISION.md) and [`AGENTS.md`](AGENTS.md).
 
 ---
 
-## Configuration (`~/.config/material-terminal/config.toml`)
+## Customization
 
-Generated automatically on first launch and hot-reloaded on save:
+On first launch, Material Terminal automatically generates `~/.config/material-terminal/config.toml`. Any saved changes take effect immediately:
 
 ```toml
-theme = "atom-slate" # "atom-slate" | "obsidian" | "tokyo-night" | "teal-frost" | "catppuccin-mocha" | "dracula" | "gruvbox-dark" | "porcelain-light"
+theme = "obsidian" # "obsidian" | "tokyo-night" | "teal-frost" | "catppuccin-mocha" | "dracula" | "gruvbox-dark"
 
 [font]
 family = "JetBrains Mono"
-ui_family = "Inter"
 size = 13.5
-line_height = 1.42
+line_height = 1.38
 
 [window]
 opacity = 1.0
-padding_x = 12.0
-padding_y = 10.0
-block_spacing = 10.0
-corner_radius = 10.0
-default_pane_mode = "blocks" # "blocks" | "stream"
-sidebar_width = 268.0
-inspector_width = 368.0
+padding_x = 18.0
+padding_y = 12.0
+block_spacing = 12.0
+corner_radius = 14.0
 
 [shell]
 # program = "/bin/zsh"
 args = []
 enable_osc133_hooks = true
 max_blocks = 500
-scrollback_lines = 10000
+
+[keybindings]
+new_tab = "Cmd+T"
+close_tab = "Cmd+W"
+split_vertical = "Cmd+D"
+split_horizontal = "Cmd+Shift+D"
+command_palette = "Cmd+K"
+search = "Cmd+F"
+clear_blocks = "Cmd+L"
+open_config = "Cmd+,"
 ```
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| <kbd>Cmd</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | Open Fuzzy Command Palette |
+| <kbd>Cmd</kbd> + <kbd>T</kbd> | Open New Tab |
+| <kbd>Cmd</kbd> + <kbd>W</kbd> | Close Active Pane / Tab |
+| <kbd>Cmd</kbd> + <kbd>D</kbd> | Split Pane Vertically (Side by Side) |
+| <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> | Split Pane Horizontally (Top / Bottom) |
+| <kbd>Cmd</kbd> + <kbd>]</kbd> / <kbd>Cmd</kbd> + <kbd>[</kbd> | Cycle Focus Across Split Panes |
+| <kbd>Cmd</kbd> + <kbd>1</kbd> .. <kbd>9</kbd> | Jump Directly to Tab |
+| <kbd>Cmd</kbd> + <kbd>F</kbd> | Search Inside Command Blocks |
+| <kbd>Cmd</kbd> + <kbd>L</kbd> | Clear Completed Blocks |
+| <kbd>Cmd</kbd> + <kbd>,</kbd> | Open `config.toml` in Default Editor |
+| <kbd>Enter</kbd> / <kbd>Shift</kbd> + <kbd>Enter</kbd> | Execute Command / Insert Newline |
+| <kbd>Tab</kbd> / <kbd>Right Arrow</kbd> | Accept Ghost-Text Autocomplete |
+| <kbd>Up</kbd> / <kbd>Down</kbd> | Navigate SQLite Command History |
+| <kbd>Option/Alt</kbd> + <kbd>Backspace</kbd> | Delete Previous Word |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Ctrl</kbd> + <kbd>D</kbd> | Send Interrupt (`SIGINT`) / `EOF` |
 
 ---
 
@@ -113,25 +179,34 @@ scrollback_lines = 10000
 
 ### Prerequisites
 
-- **Rust toolchain** (`rustc >= 1.95`, Edition 2024)
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`) — native Metal GPU backend
-- **Linux:** Vulkan + Wayland/X11 dev headers (see `.github/workflows/ci.yml`)
+* **Rust Toolchain:** `rustc >= 1.95` (Edition 2024)
+* **macOS:** Xcode Command Line Tools (`xcode-select --install`) — uses **Metal** via `wgpu`
+* **Linux:** `pkg-config`, `libxkbcommon-dev`, `libwayland-dev`, `libx11-dev`, `libfontconfig1-dev` *(see `.github/workflows/ci.yml`)*
 
-### Commands
+### Quick Start
 
 ```bash
-# Clone repository
-git clone https://github.com/Santiago2132/Material-Terminal.git
+# 1. Clone the repository
+git clone [https://github.com/Santiago2132/Material-Terminal.git](https://github.com/Santiago2132/Material-Terminal.git)
 cd Material-Terminal
 
-# Format, lint, and run full workspace unit + integration tests
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --all-targets
+# 2. Run test suite & strict linter
+cargo test
+cargo clippy --all-targets -- -D warnings
 
-# Build optimized release binary
+# 3. Build optimized release binary
 cargo build --release
 
-# Launch Material Terminal
+# 4. Launch Material Terminal
 ./target/release/material-terminal
 ```
+
+---
+
+## Contributing
+
+Contributions, bug reports, and feature ideas are welcome. Please review [`AGENTS.md`](AGENTS.md) and [`VISION.md`](VISION.md) before opening a Pull Request to ensure alignment with the project's architectural principles.
+
+## License
+
+Distributed under the **MIT** or **Apache-2.0** license. See `LICENSE` for more information.
