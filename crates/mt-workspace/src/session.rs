@@ -14,6 +14,8 @@ pub struct SavedSpace {
     pub color_idx: usize,
     pub expanded: bool,
     pub inspector_open: bool,
+    #[serde(default)]
+    pub icon_idx: Option<usize>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -37,6 +39,7 @@ impl SavedSession {
                     color_idx: s.color_idx,
                     expanded: s.expanded,
                     inspector_open: s.inspector_open,
+                    icon_idx: s.icon_idx,
                 })
                 .collect(),
             active_space_idx: model.active_space_idx,
@@ -127,11 +130,20 @@ mod tests {
             .unwrap()
             .as_nanos();
         let path = std::env::temp_dir().join(format!("mt-session-{nanos}.json"));
+        model.spaces[0].icon_idx = Some(3);
+        model.spaces[0].color_idx = 7;
         let saved = SavedSession::from_model(&model);
         save_session(&path, &saved).unwrap();
         let loaded = load_session(&path).unwrap();
         assert_eq!(loaded.spaces.len(), 2);
         assert_eq!(loaded.spaces[0].name, "Material-Terminal");
+        assert_eq!(loaded.spaces[0].icon_idx, Some(3));
+        assert_eq!(loaded.spaces[0].color_idx, 7);
+        assert_eq!(loaded.spaces[1].icon_idx, None);
+        // Older session files without `icon_idx` still load.
+        let legacy = r#"{"spaces":[{"name":"a","root_dir":"/tmp","color_idx":1,"expanded":true,"inspector_open":false}],"active_space_idx":0,"sidebar_collapsed":false,"sidebar_width":256.0,"agent_sort":"priority"}"#;
+        let parsed: SavedSession = serde_json::from_str(legacy).unwrap();
+        assert_eq!(parsed.spaces[0].icon_idx, None);
         let _ = fs::remove_file(path);
     }
 }
