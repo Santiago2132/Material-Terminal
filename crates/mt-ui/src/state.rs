@@ -35,6 +35,13 @@ pub enum ActiveOverlay {
         query: String,
         active_idx: usize,
     },
+    /// Space identity editor: name, predefined icon, and color.
+    EditSpace {
+        space_id: u64,
+        draft: String,
+        icon: Option<usize>,
+        color: usize,
+    },
 }
 
 /// Entity being renamed inside the Rename dialog.
@@ -173,6 +180,7 @@ pub struct MaterialApp {
     pub toast: Option<(String, Instant)>,
     pub focus_handle: FocusHandle,
     pub hovered_pane_header: Option<u64>,
+    pub hovered_space: Option<u64>,
     pub hovered_tree_pane: Option<u64>,
     pub hovered_agent: Option<u64>,
     pub clipboard: Option<arboard::Clipboard>,
@@ -224,6 +232,7 @@ impl MaterialApp {
             toast: None,
             focus_handle,
             hovered_pane_header: None,
+            hovered_space: None,
             hovered_tree_pane: None,
             hovered_agent: None,
             clipboard: arboard::Clipboard::new().ok(),
