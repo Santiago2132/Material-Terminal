@@ -28,11 +28,27 @@ pub struct FontConfig {
     pub ligatures: bool,
 }
 
+/// Returns the recommended native UI font family for the current operating system.
+pub fn default_ui_font_family() -> &'static str {
+    #[cfg(target_os = "macos")]
+    {
+        ".SystemUIFont"
+    }
+    #[cfg(target_os = "windows")]
+    {
+        "Segoe UI"
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        "Inter"
+    }
+}
+
 impl Default for FontConfig {
     fn default() -> Self {
         Self {
             family: "JetBrains Mono".to_string(),
-            ui_family: ".SystemUIFont".to_string(),
+            ui_family: default_ui_font_family().to_string(),
             size: 13.0,
             ui_size: 12.5,
             line_height: 1.38,

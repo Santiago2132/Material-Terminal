@@ -14,6 +14,7 @@ pub mod statusbar;
 pub mod terminal_view;
 pub mod theme;
 pub mod topbar;
+pub mod window_controls;
 pub mod workspace_view;
 
 #[cfg(test)]
@@ -21,8 +22,8 @@ mod tests;
 
 use gpui::{
     App, Context, Focusable, InteractiveElement, IntoElement, ParentElement, QuitMode, Render,
-    Styled, TitlebarOptions, Window, WindowBounds, WindowOptions, bounds, div, point, prelude::*,
-    px, size,
+    Styled, TitlebarOptions, Window, WindowBounds, WindowDecorations, WindowOptions, bounds, div,
+    point, prelude::*, px, size,
 };
 use state::MaterialApp;
 
@@ -62,7 +63,7 @@ impl Render for MaterialApp {
                     .h_full()
                     .flex()
                     .flex_col()
-                    .child(self.render_top_bar(cx))
+                    .child(self.render_top_bar(window, cx))
                     .when_some(self.config_error.clone(), |el, err| {
                         el.child(
                             div()
@@ -102,11 +103,20 @@ pub fn run_material_terminal() {
                     let titlebar = TitlebarOptions {
                         title: Some("Material Terminal".into()),
                         appears_transparent: true,
-                        traffic_light_position: Some(point(px(12.0), px(15.0))),
+                        traffic_light_position: if cfg!(target_os = "macos") {
+                            Some(point(px(12.0), px(15.0)))
+                        } else {
+                            None
+                        },
                     };
                     let options = WindowOptions {
                         window_bounds: Some(win_bounds),
                         titlebar: Some(titlebar),
+                        window_decorations: if cfg!(target_os = "macos") {
+                            None
+                        } else {
+                            Some(WindowDecorations::Client)
+                        },
                         app_owns_titlebar_drag: true,
                         window_min_size: Some(size(px(720.0), px(460.0))),
                         ..WindowOptions::default()

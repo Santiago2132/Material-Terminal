@@ -68,9 +68,17 @@ impl MaterialApp {
             .pl(px(left_pad))
             .pr(px(10.0))
             .gap(px(6.0))
-            .on_mouse_down(gpui::MouseButton::Left, |_, window, _| {
-                window.start_window_move();
-            });
+            .window_control_area(gpui::WindowControlArea::Drag)
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                |ev: &gpui::MouseDownEvent, window, _| {
+                    if ev.click_count >= 2 {
+                        window.zoom_window();
+                    } else {
+                        window.start_window_move();
+                    }
+                },
+            );
 
         if !collapsed {
             row = row
@@ -193,6 +201,7 @@ pub(crate) fn sidebar_icon_btn(
         .justify_center()
         .cursor_pointer()
         .hover(|s| s.bg(t.surface_hover))
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .child(icon(svg_data, 14.0, t.fg_muted))
 }
 

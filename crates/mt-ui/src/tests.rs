@@ -65,6 +65,9 @@ fn all_original_inline_svg_icons_are_valid_svg_markup() {
         icons::LAYERS,
         icons::CHECK,
         icons::REFRESH,
+        icons::WINDOW_MINIMIZE,
+        icons::WINDOW_MAXIMIZE,
+        icons::WINDOW_RESTORE,
     ];
     for bytes in all_icons {
         let s = std::str::from_utf8(bytes).expect("utf-8 svg");
@@ -118,5 +121,30 @@ fn space_identity_palette_and_icons_are_valid() {
     for (bytes, label) in SPACE_ICONS {
         let s = std::str::from_utf8(bytes).expect("utf-8 svg");
         assert!(s.starts_with("<svg ") && s.ends_with("</svg>"), "{label}");
+    }
+}
+
+#[test]
+fn free_font_catalog_and_format_presets_validate_cleanly() {
+    use crate::overlays::font_catalog::{
+        FORMAT_PRESETS, FREE_MONO_FONTS, FREE_UI_FONTS, active_format_preset_id,
+        apply_format_preset, is_font_installed, resolve_ui_font_family,
+    };
+    use std::collections::HashSet;
+
+    assert!(FREE_MONO_FONTS.len() >= 8);
+    assert!(FREE_UI_FONTS.len() >= 5);
+    assert!(!resolve_ui_font_family("system").is_empty());
+
+    let installed: HashSet<String> = ["jetbrains mono".into(), "inter".into()].into();
+    assert!(is_font_installed(&installed, "JetBrains Mono"));
+    assert!(is_font_installed(&installed, "system"));
+    assert!(!is_font_installed(&installed, "Iosevka"));
+
+    for preset in FORMAT_PRESETS {
+        let mut cfg = mt_core::AppConfig::default();
+        apply_format_preset(&mut cfg, *preset);
+        cfg.validate().expect("preset must satisfy config bounds");
+        assert_eq!(active_format_preset_id(&cfg), Some(preset.id));
     }
 }

@@ -1,9 +1,13 @@
 //! Overlay router & backdrop for Command Palette, Quick Launcher, Settings, Rename, and Search.
 
+pub mod font_catalog;
 pub mod launcher_and_dialogs;
 pub mod palette;
 pub mod palette_items;
+pub mod settings_format;
 pub mod settings_modal;
+pub mod settings_terminal;
+pub mod settings_typography;
 pub mod space_editor;
 
 use crate::state::{ActiveOverlay, MaterialApp};
