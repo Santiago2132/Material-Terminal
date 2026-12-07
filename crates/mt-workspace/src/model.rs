@@ -1,14 +1,18 @@
 //! Core UI-agnostic `WorkspaceModel` orchestrating Spaces, Tabs, Panes, Worktree nesting, and Agents.
 
 use super::agents::{ActivityStatus, AgentSortMode};
+pub use super::pane_meta::PaneMeta;
 use super::pane_tree::{PaneNode, SplitAxis};
 use super::queries::folder_display_name;
 use mt_core::PaneMode;
 use mt_git::GitRepoInfo;
-use mt_pty::process::{ProgramInfo, ProgramKind};
+use mt_pty::process::ProgramInfo;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Instant;
+
+/// Number of predefined Space avatar colors (palette lives in the UI layer).
+pub const SPACE_COLOR_COUNT: usize = 10;
 
 /// Active tab inside the right-hand workspace inspector drawer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -41,6 +45,8 @@ pub struct SpaceState {
     pub inspector_open: bool,
     pub inspector_tab: InspectorTab,
     pub git_info: Option<GitRepoInfo>,
+    /// Predefined avatar icon index (`None` shows the name initial).
+    pub icon_idx: Option<usize>,
 }
 
 impl SpaceState {
@@ -57,77 +63,6 @@ impl SpaceState {
 
     pub fn all_pane_ids(&self) -> Vec<u64> {
         self.tabs.iter().flat_map(|t| t.root.leaves()).collect()
-    }
-}
-
-/// Metadata tracked per live terminal pane (independent of PTY/UI handles).
-#[derive(Debug, Clone)]
-pub struct PaneMeta {
-    pub id: u64,
-    pub space_id: u64,
-    pub tab_id: u64,
-    pub custom_title: Option<String>,
-    pub live_title: Option<String>,
-    pub current_dir: PathBuf,
-    pub program: ProgramInfo,
-    pub mode: PaneMode,
-    pub status: ActivityStatus,
-    pub status_since: Instant,
-    pub pinned: bool,
-    pub exited: Option<i32>,
-    pub last_bell_seen: u64,
-    pub was_busy: bool,
-}
-
-impl PaneMeta {
-    pub fn new(
-        id: u64,
-        space_id: u64,
-        tab_id: u64,
-        current_dir: PathBuf,
-        program: ProgramInfo,
-        mode: PaneMode,
-    ) -> Self {
-        Self {
-            id,
-            space_id,
-            tab_id,
-            custom_title: None,
-            live_title: None,
-            current_dir,
-            program,
-            mode,
-            status: ActivityStatus::Idle,
-            status_since: Instant::now(),
-            pinned: false,
-            exited: None,
-            last_bell_seen: 0,
-            was_busy: false,
-        }
-    }
-
-    pub fn display_title(&self) -> String {
-        if let Some(custom) = &self.custom_title
-            && !custom.trim().is_empty()
-        {
-            return custom.clone();
-        }
-        if self.program.kind == ProgramKind::Agent {
-            if let Some(live) = &self.live_title
-                && !live.is_empty()
-                && !live.starts_with('/')
-                && !live.starts_with('~')
-            {
-                return live.clone();
-            }
-            return self.program.display_name.clone();
-        }
-        if let Some(live) = &self.live_title
-            && !live.is_empty()
-        {
-            return live.clone();
-        }
-        self.program.display_name.clone()
     }
 }
 
@@ -176,9 +111,9 @@ impl WorkspaceModel {
     }
 
     fn pick_least_used_color(&self) -> usize {
-        let mut counts = [0usize; 6];
+        let mut counts = [0usize; SPACE_COLOR_COUNT];
         for s in &self.spaces {
-            counts[s.color_idx % 6] += 1;
+            counts[s.color_idx % SPACE_COLOR_COUNT] += 1;
         }
         counts
             .iter()
@@ -222,6 +157,7 @@ impl WorkspaceModel {
             inspector_open: false,
             inspector_tab: InspectorTab::Files,
             git_info: None,
+            icon_idx: None,
         };
         self.panes.insert(
             pane_id,

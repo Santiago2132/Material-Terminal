@@ -4,6 +4,7 @@ pub mod launcher_and_dialogs;
 pub mod palette;
 pub mod palette_items;
 pub mod settings_modal;
+pub mod space_editor;
 
 use crate::state::{ActiveOverlay, MaterialApp};
 use crate::theme::with_alpha;
@@ -25,6 +26,9 @@ impl MaterialApp {
             ActiveOverlay::Search { query, active_idx } => {
                 Some(self.render_search_overlay(query, *active_idx, cx))
             }
+            ActiveOverlay::EditSpace {
+                draft, icon, color, ..
+            } => Some(self.render_space_editor(draft, *icon, *color, cx)),
         }
     }
 
@@ -128,6 +132,7 @@ impl MaterialApp {
                 }
                 cx.notify();
             }
+            ActiveOverlay::EditSpace { .. } => self.handle_space_editor_key(event, cx),
             ActiveOverlay::Settings | ActiveOverlay::None => {}
         }
     }

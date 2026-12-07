@@ -24,6 +24,7 @@ impl MaterialApp {
                 self.create_space_with_pty(Some(sp.name), dir, None, Vec::new());
                 if let Some(last) = self.workspace.spaces.last_mut() {
                     last.color_idx = sp.color_idx;
+                    last.icon_idx = sp.icon_idx;
                     last.expanded = sp.expanded;
                     last.inspector_open = sp.inspector_open;
                 }

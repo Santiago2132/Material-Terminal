@@ -8,6 +8,7 @@ pub mod inspector;
 pub mod key_dispatch;
 pub mod overlays;
 pub mod sidebar;
+pub mod space_style;
 pub mod state;
 pub mod statusbar;
 pub mod terminal_view;

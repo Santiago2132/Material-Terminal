@@ -3,6 +3,7 @@
 
 use super::{sidebar_icon_btn, status_dot};
 use crate::icons::{self, icon};
+use crate::space_style::space_avatar;
 use crate::state::{ActiveOverlay, MaterialApp, RenameTarget};
 use crate::theme::UiTheme;
 use gpui::prelude::FluentBuilder;
@@ -46,6 +47,9 @@ impl MaterialApp {
                     |app, _, _, cx| {
                         let dir = app.active_pane_dir();
                         app.create_space_with_pty(None, dir, None, Vec::new());
+                        if let Some(sid) = app.workspace.active_space().map(|s| s.id) {
+                            app.open_space_editor(sid);
+                        }
                         cx.notify();
                     },
                 )),
@@ -62,13 +66,13 @@ impl MaterialApp {
             .flex_col()
             .gap(px(2.0));
 
-        for (idx, ord) in ordered.into_iter().enumerate() {
+        for ord in ordered {
             let Some(space) = self.workspace.spaces.iter().find(|s| s.id == ord.space_id) else {
                 continue;
             };
             let is_active = active_space_id == Some(space.id);
-            let avatar_color = t.space_color(space.color_idx);
             let sid = space.id;
+            let is_hovered = self.hovered_space == Some(sid);
 
             if collapsed {
                 list = list.child(
@@ -83,38 +87,28 @@ impl MaterialApp {
                         .cursor_pointer()
                         .when(is_active, |el| el.bg(t.surface_selected))
                         .when(!is_active, |el| el.hover(|s| s.bg(t.surface_hover)))
-                        .on_click(cx.listener(move |app, _, _, cx| {
-                            if let Some(pos) = app.workspace.spaces.iter().position(|s| s.id == sid)
+                        .on_click(cx.listener(move |app, ev: &gpui::ClickEvent, _, cx| {
+                            if ev.click_count() >= 2 {
+                                app.open_space_editor(sid);
+                            } else if let Some(pos) =
+                                app.workspace.spaces.iter().position(|s| s.id == sid)
                             {
                                 app.workspace.active_space_idx = pos;
                                 app.refresh_active_inspector();
                                 app.persist_session();
-                                cx.notify();
                             }
+                            cx.notify();
                         }))
-                        .child(
-                            div()
-                                .size(px(18.0))
-                                .rounded(px(5.0))
-                                .bg(avatar_color)
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .text_size(px(10.5))
-                                .font_weight(gpui::FontWeight::BOLD)
-                                .text_color(gpui::rgb(0xffffff))
-                                .child(format!("{}", idx + 1)),
-                        ),
+                        .child(space_avatar(
+                            &space.name,
+                            space.color_idx,
+                            space.icon_idx,
+                            20.0,
+                        )),
                 );
                 continue;
             }
 
-            let initial = space
-                .name
-                .chars()
-                .next()
-                .map(|c| c.to_uppercase().to_string())
-                .unwrap_or_else(|| "S".into());
             let git_tail = WorkspaceModel::smart_git_tail(space);
             let expanded = space.expanded;
 
@@ -131,13 +125,24 @@ impl MaterialApp {
                 .cursor_pointer()
                 .when(is_active, |el| el.bg(t.surface_selected))
                 .when(!is_active, |el| el.hover(|s| s.bg(t.surface_hover)))
-                .on_click(cx.listener(move |app, _, _, cx| {
-                    if let Some(pos) = app.workspace.spaces.iter().position(|s| s.id == sid) {
+                .on_hover(cx.listener(move |app, &hovered, _, cx| {
+                    if hovered {
+                        app.hovered_space = Some(sid);
+                    } else if app.hovered_space == Some(sid) {
+                        app.hovered_space = None;
+                    }
+                    cx.notify();
+                }))
+                .on_click(cx.listener(move |app, ev: &gpui::ClickEvent, _, cx| {
+                    if ev.click_count() >= 2 {
+                        app.open_space_editor(sid);
+                    } else if let Some(pos) = app.workspace.spaces.iter().position(|s| s.id == sid)
+                    {
                         app.workspace.active_space_idx = pos;
                         app.refresh_active_inspector();
                         app.persist_session();
-                        cx.notify();
                     }
+                    cx.notify();
                 }))
                 .child(
                     div()
@@ -171,20 +176,12 @@ impl MaterialApp {
             if ord.is_nested_worktree {
                 row = row.child(icon(icons::GIT_BRANCH, 13.0, t.fg_subtle));
             } else {
-                row = row.child(
-                    div()
-                        .size(px(18.0))
-                        .flex_none()
-                        .rounded(px(5.0))
-                        .bg(avatar_color)
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .text_size(px(10.5))
-                        .font_weight(gpui::FontWeight::BOLD)
-                        .text_color(gpui::rgb(0xffffff))
-                        .child(initial),
-                );
+                row = row.child(space_avatar(
+                    &space.name,
+                    space.color_idx,
+                    space.icon_idx,
+                    18.0,
+                ));
             }
 
             row = row.child(
@@ -224,7 +221,29 @@ impl MaterialApp {
                 if behind > 0 {
                     tail = tail.child(div().text_color(t.error).child(format!("↓{behind}")));
                 }
-                row = row.child(tail);
+                if !is_hovered {
+                    row = row.child(tail);
+                }
+            }
+
+            if is_hovered {
+                row = row.child(
+                    div()
+                        .id(("sb-edit-space", sid))
+                        .size(px(20.0))
+                        .flex_none()
+                        .rounded(px(5.0))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .hover(|s| s.bg(t.surface_raised))
+                        .on_click(cx.listener(move |app, _, _, cx| {
+                            cx.stop_propagation();
+                            app.open_space_editor(sid);
+                            cx.notify();
+                        }))
+                        .child(icon(icons::EDIT, 11.5, t.fg_muted)),
+                );
             }
 
             list = list.child(row);
