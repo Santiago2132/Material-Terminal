@@ -107,3 +107,16 @@ fn block_styled_text_preserves_ansi_truecolor_and_search_matches() {
     let _styled = build_block_output_styled_text(block, &ui, &tokens, "hello");
     assert_eq!(block.plain_output_text(), "hello world");
 }
+
+#[test]
+fn space_identity_palette_and_icons_are_valid() {
+    use crate::space_style::{SPACE_COLORS, SPACE_ICONS, space_color};
+    assert_eq!(SPACE_COLORS.len(), mt_workspace::SPACE_COLOR_COUNT);
+    for idx in 0..SPACE_COLORS.len() * 2 {
+        assert!(space_color(idx).alpha > 0.99);
+    }
+    for (bytes, label) in SPACE_ICONS {
+        let s = std::str::from_utf8(bytes).expect("utf-8 svg");
+        assert!(s.starts_with("<svg ") && s.ends_with("</svg>"), "{label}");
+    }
+}

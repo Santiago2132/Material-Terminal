@@ -10,6 +10,7 @@ use mt_workspace::{InspectorTab, SplitAxis};
 pub(super) enum PaletteCmd {
     NewTab,
     NewSpace,
+    EditSpace,
     SplitVertical,
     SplitHorizontal,
     ToggleZoom,
@@ -119,6 +120,11 @@ impl MaterialApp {
                 let dir = self.active_pane_dir();
                 self.create_space_with_pty(None, dir, None, Vec::new());
             }
+            PaletteCmd::EditSpace => {
+                if let Some(sid) = self.workspace.active_space().map(|s| s.id) {
+                    self.open_space_editor(sid);
+                }
+            }
             PaletteCmd::SplitVertical => {
                 if let Some(pid) = self.workspace.active_pane_id() {
                     self.split_pane(pid, SplitAxis::Vertical);
@@ -185,6 +191,13 @@ fn static_palette_rows() -> Vec<PaletteRow> {
             subtitle: "Create a project workspace Space".into(),
             shortcut: "⇧⌘N",
             cmd: PaletteCmd::NewSpace,
+        },
+        PaletteRow {
+            category: "Space",
+            title: "Edit Space: Name, Icon & Color".into(),
+            subtitle: "Rename the active Space and choose its avatar".into(),
+            shortcut: "",
+            cmd: PaletteCmd::EditSpace,
         },
         PaletteRow {
             category: "Pane",
