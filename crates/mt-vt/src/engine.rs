@@ -37,7 +37,7 @@ pub enum EngineEvent {
 /// Complete VT/ANSI terminal engine: primary grid + scrollback, alt screen, and OSC 133 blocks.
 pub struct TerminalEngine {
     parser: Parser,
-    state: EngineState,
+    pub(super) state: EngineState,
 }
 
 pub(super) struct EngineState {

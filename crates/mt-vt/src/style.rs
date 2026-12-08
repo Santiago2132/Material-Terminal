@@ -86,6 +86,16 @@ impl CellFlags {
     pub const fn sgr_only(self) -> Self {
         Self(self.0 & 0b0011_1111)
     }
+
+    #[inline]
+    pub const fn bits(self) -> u8 {
+        self.0
+    }
+
+    #[inline]
+    pub const fn from_bits(bits: u8) -> Self {
+        Self(bits)
+    }
 }
 
 /// Compact SGR style (10 bytes aligned to 12 bytes).

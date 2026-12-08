@@ -5,15 +5,16 @@ use crate::icons::{self, icon};
 use crate::sidebar::status_dot;
 use crate::state::{ActiveOverlay, MaterialApp, RenameTarget};
 use crate::theme::UiTheme;
+use crate::window_controls::render_window_controls;
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, MouseButton, ParentElement,
-    StatefulInteractiveElement, Styled, div, px,
+    StatefulInteractiveElement, Styled, Window, WindowControlArea, div, px,
 };
 use mt_workspace::{ActivityStatus, InspectorTab};
 
 impl MaterialApp {
-    pub fn render_top_bar(&self, cx: &mut Context<Self>) -> AnyElement {
+    pub fn render_top_bar(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let t = self.theme;
         let Some(space) = self.workspace.active_space() else {
             return div().h(px(42.0)).bg(t.chrome).into_any_element();
@@ -75,6 +76,7 @@ impl MaterialApp {
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |app, ev: &gpui::MouseDownEvent, _, cx| {
+                            cx.stop_propagation();
                             if ev.click_count >= 2 {
                                 app.overlay = ActiveOverlay::Rename {
                                     target: RenameTarget::Tab(tid),
@@ -171,26 +173,35 @@ impl MaterialApp {
             .border_color(t.border)
             .flex()
             .items_center()
-            .on_mouse_down(MouseButton::Left, |_, window, _| {
-                window.start_window_move();
+            .window_control_area(WindowControlArea::Drag)
+            .on_mouse_down(MouseButton::Left, |ev: &gpui::MouseDownEvent, window, _| {
+                if ev.click_count >= 2 {
+                    window.zoom_window();
+                } else {
+                    window.start_window_move();
+                }
             })
             .child(strip)
-            .child(plus_btn)
+            .child(plus_btn.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()))
             .child(
-                inspector_toggle_btn("tb-files", icons::FILE, "Files", files_on, t).on_click(
-                    cx.listener(|app, _, _, cx| {
+                inspector_toggle_btn("tb-files", icons::FILE, "Files", files_on, t)
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(cx.listener(|app, _, _, cx| {
                         app.toggle_inspector(InspectorTab::Files);
                         cx.notify();
-                    }),
-                ),
+                    })),
             )
             .child(
                 inspector_toggle_btn("tb-changes", icons::GIT_CHANGES, "Changes", changes_on, t)
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(|app, _, _, cx| {
                         app.toggle_inspector(InspectorTab::Changes);
                         cx.notify();
                     })),
             )
+            .when_some(render_window_controls(window, t), |el, ctrls| {
+                el.child(ctrls)
+            })
             .into_any_element()
     }
 }

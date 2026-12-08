@@ -23,7 +23,8 @@ crates/
 ├── mt-pty/                    # Non-blocking portable-pty, reader-thread VTE parser (120Hz coalesced), zsh/bash/fish hooks, fg process detector
 ├── mt-history/                # Async SQLite worker + 2,000-entry RAM prefix cache (<20µs ghost suffix) + async FS path scan
 ├── mt-git/                    # Zero-spawn .git/HEAD reader, lock-free status/diff (similar), .gitignore file browser, 2-worker GitService
-├── mt-workspace/              # Spaces (worktree nesting, avatars), Tabs, recursive PaneTree + zoom, live CLI Agent status, atomic JSON session
+├── mt-snapshot/               # Pure-Rust DEFLATE MTSN snapshot store, 500 MiB BudgetedWriter cap, smart LRU cleanup, async worker
+├── mt-workspace/              # Spaces (custom icons/colors, worktree nesting), Tabs, recursive PaneTree + zoom, live CLI Agents, V2 session
 └── mt-ui/                     # Pure-Rust GPUI Material Tonal Craft interface
     └── src/
         ├── lib.rs             # Window bootstrap (frameless macOS titlebar) & root Render
@@ -60,7 +61,7 @@ crates/
 5. **Simplicity & 400-Line File Limit:**
    - Every Rust source file (`src/**/*.rs` and `crates/**/*.rs`) MUST stay at or below **400 lines**. Whenever a file approaches or exceeds 400 lines, decompose it into cohesive, single-responsibility submodules.
 6. **UI-Agnostic Core:**
-   - Core crates (`mt-core`, `mt-vt`, `mt-pty`, `mt-history`, `mt-git`, `mt-workspace`) MUST NOT depend on any UI framework (`gpui` / `egui`). UI adapters live strictly in `mt-ui`.
+   - Core crates (`mt-core`, `mt-vt`, `mt-pty`, `mt-history`, `mt-git`, `mt-snapshot`, `mt-workspace`) MUST NOT depend on any UI framework (`gpui` / `egui`). UI adapters live strictly in `mt-ui`.
 
 ---
 

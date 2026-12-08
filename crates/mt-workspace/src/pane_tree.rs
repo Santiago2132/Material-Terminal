@@ -1,7 +1,10 @@
 //! Recursive binary split-pane layout tree with resize, focus cycling, and collapse.
 
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
 /// Orientation of a split divider between two pane subtrees.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SplitAxis {
     /// Side-by-side panes separated by a vertical divider.
     Vertical,
@@ -10,7 +13,7 @@ pub enum SplitAxis {
 }
 
 /// Binary tree representing nested split panes within one workspace tab.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum PaneNode {
     Leaf(u64),
     Split {
@@ -26,6 +29,24 @@ impl PaneNode {
         let mut out = Vec::new();
         self.collect_leaves(&mut out);
         out
+    }
+
+    /// Rebuilds the split tree replacing each leaf ID using `map`.
+    pub fn remap_leaves(&self, map: &HashMap<u64, u64>) -> Self {
+        match self {
+            Self::Leaf(id) => Self::Leaf(*map.get(id).unwrap_or(id)),
+            Self::Split {
+                axis,
+                ratio,
+                first,
+                second,
+            } => Self::Split {
+                axis: *axis,
+                ratio: *ratio,
+                first: Box::new(first.remap_leaves(map)),
+                second: Box::new(second.remap_leaves(map)),
+            },
+        }
     }
 
     fn collect_leaves(&self, out: &mut Vec<u64>) {

@@ -10,7 +10,7 @@ pub mod watcher;
 pub use custom_themes::{CustomThemeFile, load_custom_themes_from};
 pub use palette::{BuiltinTheme, Rgb, ThemeAppearance, ThemeTokens};
 pub use schema::{
-    AppConfig, FontConfig, KeybindingsConfig, PaneMode, ShellConfig, WindowConfig,
+    AppConfig, FontConfig, KeybindingsConfig, PaneMode, SessionConfig, ShellConfig, WindowConfig,
     default_config_path, default_data_dir, default_themes_dir,
 };
 pub use watcher::{ConfigEvent, ConfigManager};

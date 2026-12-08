@@ -126,8 +126,16 @@ pub fn build_mono_font(family: &str, ligatures: bool) -> Font {
     f.fallbacks = Some(FontFallbacks::from_fonts(vec![
         "SF Mono".to_string(),
         "Menlo".to_string(),
+        "Cascadia Mono".to_string(),
+        "Consolas".to_string(),
+        "DejaVu Sans Mono".to_string(),
+        "Liberation Mono".to_string(),
+        "Noto Sans Mono".to_string(),
+        "Ubuntu Mono".to_string(),
         "Monaco".to_string(),
         "Apple Color Emoji".to_string(),
+        "Segoe UI Emoji".to_string(),
+        "Noto Color Emoji".to_string(),
     ]));
     f
 }

@@ -114,3 +114,23 @@ fn throughput_parses_1mb_ansi_stream_rapidly() {
     assert!(elapsed.as_secs() < 5, "1 MiB VTE parse took {:?}", elapsed);
     assert!(engine.blocks()[0].visible_line_count() > 0);
 }
+
+#[test]
+fn exports_and_hydrates_blocks_and_scrollback_losslessly() {
+    let mut src = TerminalEngine::new(PathBuf::from("/tmp"), 80, 12, 50, 200, PaneMode::Blocks);
+    src.start_command_block("echo hi".into(), None);
+    let _ = src.process_bytes(
+        b"\x1b]133;C\x07\x1b[38;2;96;165;250mTRUECOLOR_LINE\x1b[0m\r\n\x1b]133;D;0\x07",
+    );
+    let fp1 = src.snapshot_fingerprint();
+    let snap = src.export_snapshot_data();
+    assert_eq!(snap.blocks.len(), 1);
+
+    let mut dst = TerminalEngine::new(PathBuf::from("/"), 80, 12, 50, 200, PaneMode::Stream);
+    dst.hydrate_from_snapshot(snap);
+    assert_eq!(dst.mode(), PaneMode::Blocks);
+    assert_eq!(dst.blocks().len(), 1);
+    assert_eq!(dst.blocks()[0].plain_output_text(), "TRUECOLOR_LINE");
+    assert_eq!(dst.blocks()[0].status, CommandStatus::Success(0));
+    assert_ne!(fp1, 0);
+}

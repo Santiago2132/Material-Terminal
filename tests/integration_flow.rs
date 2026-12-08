@@ -172,3 +172,72 @@ fn live_shell_pty_drives_blocks_truecolor_cwd_git_history_and_workspace() {
     let _ = vt.process_bytes(b"\x1b[?1049l");
     assert!(!vt.is_alt_screen());
 }
+
+#[test]
+fn quick_resume_snapshots_restore_multi_space_topology_under_500mb_cap() {
+    use material_terminal::snapshot::{HARD_STORAGE_CAP_BYTES, SaveOutcome, SnapshotStore};
+    use std::collections::{HashMap, HashSet};
+
+    assert_eq!(HARD_STORAGE_CAP_BYTES, 500 * 1024 * 1024);
+    let cwd = std::env::current_dir().expect("cwd");
+    let snap_dir = std::env::temp_dir().join(format!("mt-e2e-snaps-{}", std::process::id()));
+    let store = SnapshotStore::new(snap_dir.clone(), HARD_STORAGE_CAP_BYTES);
+
+    // 1. Build a multi-space workspace with splits & input drafts
+    let mut ws = WorkspaceModel::default();
+    let prog = ProgramInfo::classify("/bin/zsh");
+    let (_, _, p1) = ws.create_space(
+        Some("Backend".into()),
+        cwd.clone(),
+        prog.clone(),
+        PaneMode::Blocks,
+    );
+    let p2 = ws
+        .split_pane(
+            p1,
+            SplitAxis::Vertical,
+            cwd.clone(),
+            prog.clone(),
+            PaneMode::Stream,
+        )
+        .expect("split");
+    let key1 = ws.panes[&p1].snapshot_key.clone();
+    let key2 = ws.panes[&p2].snapshot_key.clone();
+
+    // 2. Populate terminal output + TrueColor ANSI and persist compressed snapshots
+    let mut eng1 = TerminalEngine::new(cwd.clone(), 100, 28, 64, 500, PaneMode::Blocks);
+    eng1.start_command_block("cargo check".into(), None);
+    let _ = eng1.process_bytes(
+        b"\x1b]133;C\x07\x1b[38;2;52;211;153mSNAP_RESTORE_OK\x1b[0m\r\n\x1b]133;D;0\x07",
+    );
+    let out1 = store.save_pane(&key1, &eng1.export_snapshot_data(), &HashSet::new());
+    assert!(matches!(out1, SaveOutcome::Saved { .. }));
+
+    let mut eng2 = TerminalEngine::new(cwd.clone(), 100, 28, 64, 500, PaneMode::Stream);
+    let _ = eng2.process_bytes(b"stream-scrollback-line-42\r\n");
+    let out2 = store.save_pane(&key2, &eng2.export_snapshot_data(), &HashSet::new());
+    assert!(matches!(out2, SaveOutcome::Saved { .. }));
+
+    let mut drafts = HashMap::new();
+    drafts.insert(p1, "git status".to_string());
+    let saved = SavedSession::from_model_with_drafts(&ws, &drafts);
+
+    // 3. Reopen into a fresh WorkspaceModel lazily and hydrate from disk
+    let mut ws2 = WorkspaceModel::default();
+    let (_, specs) =
+        ws2.restore_space_topology(&saved.spaces[0], cwd.clone(), prog, PaneMode::Blocks);
+    assert_eq!(specs.len(), 2);
+    assert_eq!(specs[0].input_draft, "git status");
+
+    let mut restored_eng1 = TerminalEngine::new(cwd, 100, 28, 64, 500, PaneMode::Blocks);
+    let snap1 = store.load_pane(&specs[0].snapshot_key).expect("load snap1");
+    restored_eng1.hydrate_from_snapshot(snap1);
+    assert_eq!(restored_eng1.blocks().len(), 1);
+    assert_eq!(
+        restored_eng1.blocks()[0].plain_output_text(),
+        "SNAP_RESTORE_OK"
+    );
+    assert!(store.usage_bytes() <= HARD_STORAGE_CAP_BYTES);
+
+    let _ = std::fs::remove_dir_all(snap_dir);
+}
