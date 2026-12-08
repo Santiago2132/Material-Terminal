@@ -1,103 +1,145 @@
-# Material Terminal (`v0.2.0`)
+<div align="center">
 
-A **100% pure-Rust**, GPU-accelerated developer terminal workspace combining **Material Tonal Craft** visual clarity, **Hybrid Command Blocks + Direct Stream Mode**, **Spaces & CLI Agents**, and a native **Files + Git Changes** inspector — zero WebView, zero Electron, zero telemetry.
+<img src="icono-material-terminal.jpg" alt="Material Terminal Icon" width="160" />
 
-Powered by a modular 7-crate Rust workspace (`mt-core`, `mt-vt`, `mt-pty`, `mt-history`, `mt-git`, `mt-workspace`, `mt-ui`) rendered directly on Metal/Vulkan via `gpui-ce 0.3`.
+# Material Terminal `v0.2.0`
+
+**A 100% pure-Rust, GPU-accelerated developer terminal workspace with Material Tonal Craft clarity, Hybrid Command Blocks + Direct Stream Mode, Spaces & CLI Agents, Quick-Resume Disk Snapshots, and a native Files + Git Changes inspector — zero WebView, zero Electron, zero telemetry.**
+
+<p>
+  <a href="https://github.com/Santiago2132/Material-Terminal/releases/tag/v0.2.0">
+    <img src="https://img.shields.io/badge/version-v0.2.0-5B8DEF?style=for-the-badge&logo=github" alt="Version v0.2.0" />
+  </a>
+  <a href="https://www.rust-lang.org/">
+    <img src="https://img.shields.io/badge/Rust-Edition_2024-E8894A?style=for-the-badge&logo=rust" alt="Rust Edition 2024" />
+  </a>
+  <a href="https://crates.io/crates/gpui-ce">
+    <img src="https://img.shields.io/badge/GPU-GPUI_(Metal_%7C_Vulkan_%7C_DX12)-8B6CF0?style=for-the-badge" alt="GPUI Native GPU" />
+  </a>
+  <a href="#license">
+    <img src="https://img.shields.io/badge/License-MIT-52B36F?style=for-the-badge" alt="MIT License" />
+  </a>
+</p>
+
+<p>
+  <a href="#highlights">Highlights</a> &bull;
+  <a href="#quick-resume-disk-snapshots">Quick-Resume</a> &bull;
+  <a href="#workspace-architecture">Architecture</a> &bull;
+  <a href="#settings-studio--themes">Settings &amp; Themes</a> &bull;
+  <a href="#keyboard-shortcuts">Shortcuts</a> &bull;
+  <a href="#configuration">Config</a> &bull;
+  <a href="#build--run">Build &amp; Run</a>
+</p>
+
+</div>
 
 ---
 
 ## Highlights
 
-- **100% Pure Rust GPU Performance:**
-  - **Off-UI-Thread VTE Parsing:** Each PTY reader thread parses escape sequences directly into `Arc<Mutex<TerminalEngine>>` with 120 Hz wake coalescing (no raw byte channel copies on the UI thread).
-  - **16-Byte Packed `Cell` + O(1) Ring Buffers:** `VecDeque` scrollback & block line ring buffers, `CSI ?2026h/l` Synchronized Output (zero mid-frame tearing), SGR 1006 mouse tracking, `DECSCUSR` cursor styles, and CoreText/DirectWrite line shaping with coalesced GPU background quads.
-  - **Zero-Lag Autocomplete:** Async background SQLite worker + 2,000-entry RAM prefix cache (`<20µs` instant history ghost suffix) + async filesystem path completion.
-- **Hybrid Block Mode & Direct Stream Mode (`Cmd+Shift+M`):**
-  - **Material Command Blocks (`OSC 133` + `OSC 7`):** Non-invasive `zsh`, `bash`, and `fish` hooks capture each command inside an elevated Material card with CWD, Git branch pill, ANSI TrueColor output, duration, status accent bar, and hover actions (**Copy Command**, **Copy Output**, **Re-run**, **Collapse/Expand**).
-  - **Floating Multiline Input Dock:** Supports multiline editing (`Shift+Enter`), word deletion (`Option+Backspace`), history navigation (`Up`/`Down`), inline ghost autocomplete (`Tab`/`Right`), and live stdin forwarding while commands run.
-  - **Seamless Alt-Screen & Stream Mode:** Interactive TUIs & CLI agents (`agy`, `claude`, `codex`, `nvim`, `htop`, `less`) automatically take full GPU `CellGrid` ownership on `CSI ?1049h` and restore Block Mode on exit.
-- **Spaces, Worktrees & Live CLI Agents Sidebar (`Cmd+B`):**
-  - Collapsible **Spaces Tree** (268px ↔ compact icon rail) with deterministic 6-color avatars, automatic linked Git worktree nesting, silent Git branch/status tail, and quick tab/pane switching.
-  - **Live Agents Panel:** Native OS foreground process inspection (`tcgetpgrp` + `proc_name`/`/proc`) classifies shells, CLI AI agents, editors, and TUIs and infers `Needs Attention`, `Done`, `Working`, and `Idle` states with elapsed timers.
-  - **Quick Launcher (`+`):** Auto-discovers installed CLI agents on `$PATH` with `1–9` instant keyboard shortcuts.
-- **Native Files & Git Changes Drawer (`Cmd+Shift+E` / `Cmd+Shift+G`):**
-  - **Files Browser:** `.gitignore`-aware lazy directory tree (`ignore`) with bounded UTF-8 file preview.
-  - **Git Changes:** Lock-free (`--no-optional-locks`) modified/staged/untracked list, inline unified diff (`similar`), one-click stage/unstage, and built-in commit composer.
-- **Material Tonal Craft Themes & Fail-Safe Hot Reload:**
-  - 8 curated built-in palettes: **Atom Slate** (default), **Obsidian Craft**, **Tokyo Night**, **Teal Frost**, **Catppuccin Mocha**, **Dracula**, **Gruvbox Dark**, and **Porcelain Light** — plus custom `~/.config/material-terminal/themes/*.toml` themes.
-  - Real-time `notify` watching on `~/.config/material-terminal/config.toml` with atomic fallback on syntax errors.
+| Pillar | What Material Terminal Delivers |
+| --- | --- |
+| **100% Pure-Rust GPU Engine** | Native **GPUI (`gpui-ce 0.3`)** over Metal / Vulkan / DX12 (~19 MB stripped release binary). Off-UI-thread VTE parsing (~92 MiB/s TrueColor release throughput), 16-byte packed `Cell` grid, O(1) `VecDeque` ring buffers, `CSI ?2026` Synchronized Output, and SGR 1006 mouse tracking. |
+| **Hybrid Blocks + Stream (`Cmd+Shift+M`)** | **Block Mode** captures each command in an elevated Material card (`OSC 133` + `OSC 7` hooks for `zsh`, `bash`, `fish`) with TrueColor ANSI output, CWD/Git badges, Copy/Re-run/Collapse, and a floating multiline dock with `<20µs` RAM-cached SQLite + path ghost autocomplete. Interactive TUIs & CLI agents (`agy`, `nvim`, `htop`) switch automatically to the GPU `CellGrid`. |
+| **Spaces, Worktrees & Live Agents** | Collapsible **Spaces Tree** (`Cmd+B`) with custom **Space Names, 16 original SVG Icons, and 10 Material Colors**, automatic Git worktree nesting, recursive split panes + zoom, and a live **Agents** list inferring `Needs Attention`, `Done`, `Working`, and `Idle` from native OS foreground processes (`tcgetpgrp` + `proc_name`/`/proc`). |
+| **Quick-Resume Disk Snapshots** | Closes and restores **all Spaces, Tabs, Split trees, input drafts, Command Blocks, and Scrollback** lazily from compressed disk snapshots (`MTSN` + pure-Rust DEFLATE) with a **hard 500 MiB storage cap**, smart LRU eviction, and non-blocking bounded quit flush. |
+| **Native Files & Git Changes Drawer** | Built-in right-hand **Files** browser (`.gitignore`-aware lazy tree + UTF-8 preview) and **Git Changes** panel (lock-free `--no-optional-locks` status, inline unified diff via `similar`, stage/unstage, and commit) running 100% off the UI thread. |
+| **Settings Studio & Cross-Platform Chrome** | Tabbed **Settings Studio** (`Cmd+,`) with **8 curated themes** + custom `.toml` palettes, **10 free open-source monospace fonts + 6 free UI fonts** with live preview, layout presets (`Compact` / `Balanced` / `Spacious`), and native window controls across **macOS, Linux, and Windows**. |
+
+---
+
+## Quick-Resume Disk Snapshots
+
+Unlike terminals that only persist a list of past commands, Material Terminal's [`mt-snapshot`](crates/mt-snapshot/src/lib.rs) engine hibernates your actual terminal workspaces to disk:
+
+- **Lazy Rehydration (Zero RAM Bloat):** On startup, all Spaces, Tabs, and recursive Split layouts appear instantaneously, while only the **active visible Tab** loads its compressed `.mtsnap` snapshot and spawns its PTY. Inactive Tabs stay hibernated on disk (0 PTY/VT RAM) until you click them.
+- **Hard 500 MiB Storage Cap + Smart Cleanup:** Every write streams through a byte-accurate `BudgetedWriter` strictly capped at **500 MiB**. Before ever hitting the limit, Material Terminal automatically removes orphan files, runs **smart LRU eviction** on oldest inactive snapshots, and trims older lines if a single pane is huge—ensuring app close and OS shutdown are **never blocked** (bounded quit flush + dirty-only background checkpoints every 30s).
+- **Full Transparency:** Inspect real disk usage (`Using X.X MB of 500 MB`), trigger **Save Now**, toggle snapshots, or **Clear** directly inside **Settings → Terminal**.
+
+---
+
+## Settings Studio & Themes
+
+Press `Cmd+,` (`Ctrl+,` on Linux/Windows) to open the 3-tab **Settings Studio**:
+
+- **Themes (8 Built-In + Custom `.toml`):** *Atom Slate* (default), *Obsidian Craft*, *Tokyo Night*, *Teal Frost*, *Catppuccin Mocha*, *Dracula*, *Gruvbox Dark*, and *Porcelain Light*. Drop custom palettes into `~/.config/material-terminal/themes/<name>.toml` for instant live reload.
+- **Fonts & Format (Free & Open-Source):** Live typography preview with ligature testing (`fn launch() -> Result<bool> { x != 0 && a => b }`), automatic detection of installed system fonts (`Ready` badge or `Free ↗` official download link), **10 free monospace fonts** (*JetBrains Mono, Fira Code, Cascadia Code, IBM Plex Mono, Iosevka, Geist Mono, Source Code Pro, Hack, Ubuntu Mono, DejaVu Sans Mono*), **6 free UI fonts** (*System UI, Inter, IBM Plex Sans, Geist, Plus Jakarta Sans, Noto Sans*), size (`A-`/`A+`), line height, ligatures toggle, card corners (`Sharp`/`Soft`/`Round`), and density presets (`Compact`/`Balanced`/`Spacious`).
+- **Terminal:** Default pane mode (`Blocks`/`Stream`), `OSC 133/7` shell hooks, `Max Blocks`, `Scrollback Ring Buffer`, and **Quick-Resume Disk Snapshots** storage controls.
 
 ---
 
 ## Workspace Architecture
 
+Every core crate is strictly **UI-agnostic** (zero `gpui` dependencies) and every Rust source file across the repository stays at or below **400 lines**:
+
 ```text
+Cargo.toml                     # Workspace root + material-terminal desktop binary
 src/
 ├── main.rs                    # Native GPUI desktop binary entrypoint
-└── lib.rs                     # Workspace crate re-exports
+└── lib.rs                     # Public workspace crate re-exports
 crates/
-├── mt-core/                   # AppConfig schema, 8 curated + custom TOML themes, notify hot-reload
-├── mt-vt/                     # 16-byte Cell grid, O(1) ring buffers, OSC 133/7/0/8, CSI ?2026, SGR 1006
-├── mt-pty/                    # portable-pty, reader-thread VTE parser, zsh/bash/fish hooks, fg process probe
-├── mt-history/                # Async SQLite store + RAM prefix cache + background path autocomplete
-├── mt-git/                    # Fast .git/HEAD reader, lock-free status/diff, .gitignore tree, GitService
-├── mt-workspace/              # Spaces, Tabs, recursive PaneTree + zoom, Agent activity, JSON session save/restore
-└── mt-ui/                     # Pure-Rust GPUI Material Tonal Craft shell, GPU grid, Blocks, Inspector, Overlays
+├── mt-core/                   # TOML AppConfig, 8 built-in + custom themes, fail-safe notify hot-reload
+├── mt-vt/                     # 16-byte packed Cell grid, O(1) VecDeque ring buffers, OSC 133/7/0/8, CSI ?2026, snapshot export/hydrate
+├── mt-pty/                    # portable-pty, reader-thread VTE parser (120Hz coalesced), zsh/bash/fish hooks, fg process probe
+├── mt-history/                # Async SQLite worker + 2,000-entry RAM prefix cache (<20µs ghost suffix) + async FS path scan
+├── mt-git/                    # Zero-spawn .git/HEAD reader, lock-free status/diff (similar), .gitignore tree, 2-worker GitService
+├── mt-snapshot/               # Pure-Rust DEFLATE MTSN snapshot store, 500 MiB BudgetedWriter cap, smart LRU cleanup, async worker
+├── mt-workspace/              # Spaces (custom icons/colors, worktree nesting), Tabs, PaneTree + zoom, Agents, V2 session topology
+└── mt-ui/                     # Pure-Rust GPUI Material Tonal Craft UI, GPU grid, Blocks, Inspector, Settings Studio, Window Controls
 ```
 
-See [VISION.md](VISION.md) and [AGENTS.md](AGENTS.md) for engineering invariants (including the strict ≤ 400-line file limit and UI-agnostic core guarantees).
+See [VISION.md](VISION.md) and [AGENTS.md](AGENTS.md) for engineering invariants and Gitflow conventions.
 
 ---
 
 ## Keyboard Shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| `Cmd+K` / `Ctrl+Shift+P` | Fuzzy Command Palette (actions, themes, agents, spaces, SQLite history) |
-| `Cmd+T` | New Terminal Tab in Active Space |
-| `Cmd+Shift+N` | New Project Space |
-| `Cmd+W` | Close Active Pane / Tab |
-| `Cmd+D` / `Cmd+Shift+D` | Split Pane Vertically / Horizontally |
-| `Cmd+Shift+Enter` | Toggle Zoom Active Split Pane |
-| `Cmd+]` / `Cmd+[` | Cycle Focus Across Split Panes |
-| `Cmd+1` .. `Cmd+9` | Switch Tab in Active Space |
-| `Cmd+Shift+M` | Toggle Active Pane Between **Blocks** and **Stream** Mode |
-| `Cmd+B` | Collapse / Expand Left Spaces & Agents Sidebar |
-| `Cmd+Shift+E` | Toggle Right **Files** Inspector Drawer |
-| `Cmd+Shift+G` | Toggle Right **Git Changes** Inspector Drawer |
-| `Cmd+F` | Find in Command Blocks |
-| `Cmd+L` | Clear Completed Blocks |
-| `Cmd+,` | Open Settings & Theme Picker Modal |
-| `Enter` / `Shift+Enter` | Run Command / Insert Newline (Block Dock) |
-| `Tab` / `Right Arrow` | Accept Ghost Autocomplete |
-| `Up` / `Down` | Navigate Command History |
-| `Option + Backspace` | Delete Previous Word |
-| `Ctrl+C` / `Ctrl+D` | Interrupt / EOF Running Process |
+| macOS | Linux / Windows | Action |
+| --- | --- | --- |
+| `Cmd+K` | `Ctrl+Shift+P` | Fuzzy Command Palette (actions, themes, agents, spaces, SQLite history) |
+| `Cmd+T` | `Ctrl+Shift+T` | New Terminal Tab in Active Space |
+| `Cmd+Shift+N` | `Ctrl+Shift+N` | New Project Space |
+| `Cmd+W` | `Ctrl+Shift+W` | Close Active Pane / Tab |
+| `Cmd+D` / `Cmd+Shift+D` | `Ctrl+Shift+D` / `Ctrl+Shift+E` | Split Pane Vertically / Horizontally |
+| `Cmd+Shift+Enter` | `Ctrl+Shift+Enter` | Toggle Zoom Active Split Pane |
+| `Cmd+]` / `Cmd+[` | `Ctrl+Shift+]` / `Ctrl+Shift+[` | Cycle Focus Across Split Panes |
+| `Cmd+1` .. `Cmd+9` | `Ctrl+Shift+1` .. `9` | Jump to Tab in Active Space |
+| `Cmd+Shift+M` | `Ctrl+Shift+M` | Toggle Active Pane Between **Blocks** and **Stream** Mode |
+| `Cmd+B` | `Ctrl+Shift+B` | Collapse / Expand Left Spaces & Agents Sidebar |
+| `Cmd+Shift+E` / `Cmd+Shift+G` | `Ctrl+Alt+E` / `Ctrl+Alt+G` | Toggle Right **Files** / **Git Changes** Inspector Drawer |
+| `Cmd+F` | `Ctrl+Shift+F` | Find in Command Blocks |
+| `Cmd+L` | `Ctrl+Shift+L` | Clear Completed Blocks |
+| `Cmd+,` | `Ctrl+,` | Open **Settings Studio** |
+| `Cmd+Q` | `Alt+F4` / Close | Flush Snapshots (Bounded) & Quit Cleanly |
+| `Enter` / `Shift+Enter` | `Enter` / `Shift+Enter` | Run Command / Insert Newline (Block Dock) |
+| `Tab` / `Right Arrow` | `Tab` / `Right Arrow` | Accept Ghost Autocomplete |
 
 ---
 
-## Configuration (`~/.config/material-terminal/config.toml`)
+## Configuration
 
-Generated automatically on first launch and hot-reloaded on save:
+Generated automatically on first launch at `~/.config/material-terminal/config.toml` and hot-reloaded live (invalid syntax never crashes active sessions):
 
 ```toml
 theme = "atom-slate" # "atom-slate" | "obsidian" | "tokyo-night" | "teal-frost" | "catppuccin-mocha" | "dracula" | "gruvbox-dark" | "porcelain-light"
 
 [font]
 family = "JetBrains Mono"
-ui_family = "Inter"
-size = 13.5
-line_height = 1.42
+ui_family = ".SystemUIFont" # "Segoe UI" on Windows, "Inter" on Linux
+size = 13.0
+ui_size = 12.5
+line_height = 1.38
+ligatures = true
 
 [window]
 opacity = 1.0
-padding_x = 12.0
-padding_y = 10.0
+padding_x = 14.0
+padding_y = 12.0
 block_spacing = 10.0
 corner_radius = 10.0
 default_pane_mode = "blocks" # "blocks" | "stream"
-sidebar_width = 268.0
-inspector_width = 368.0
+sidebar_visible = true
+sidebar_width = 256.0
 
 [shell]
 # program = "/bin/zsh"
@@ -105,6 +147,11 @@ args = []
 enable_osc133_hooks = true
 max_blocks = 500
 scrollback_lines = 10000
+
+[session]
+restore_snapshots = true
+max_storage_mb = 500          # Hard cap: 16..=500 MiB
+checkpoint_interval_secs = 30 # Incremental dirty-only checkpoints
 ```
 
 ---
@@ -113,9 +160,10 @@ scrollback_lines = 10000
 
 ### Prerequisites
 
-- **Rust toolchain** (`rustc >= 1.95`, Edition 2024)
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`) — native Metal GPU backend
-- **Linux:** Vulkan + Wayland/X11 dev headers (see `.github/workflows/ci.yml`)
+- **Rust toolchain:** `rustc >= 1.95` (Edition 2024)
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`) — native Metal backend
+- **Linux:** Vulkan + Wayland/X11 development headers (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+- **Windows:** Visual Studio Build Tools (MSVC) — native DX12/Vulkan backend
 
 ### Commands
 
@@ -124,7 +172,7 @@ scrollback_lines = 10000
 git clone https://github.com/Santiago2132/Material-Terminal.git
 cd Material-Terminal
 
-# Format, lint, and run full workspace unit + integration tests
+# Format, strict lint, and run all workspace unit + integration tests
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --all-targets
@@ -135,3 +183,9 @@ cargo build --release
 # Launch Material Terminal
 ./target/release/material-terminal
 ```
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE). Zero telemetry, zero accounts, 100% local.
