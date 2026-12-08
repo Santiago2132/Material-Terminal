@@ -17,6 +17,7 @@ mt-core.workspace = true
 mt-git.workspace = true
 mt-history.workspace = true
 mt-pty.workspace = true
+mt-snapshot.workspace = true
 mt-vt.workspace = true
 mt-workspace.workspace = true
 parking_lot.workspace = true

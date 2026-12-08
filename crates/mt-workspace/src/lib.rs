@@ -18,4 +18,7 @@ pub use model::{
 };
 pub use pane_tree::{PaneNode, SplitAxis};
 pub use queries::{compact_home_path, folder_display_name};
-pub use session::{SavedSession, SavedSpace, default_session_path, load_session, save_session};
+pub use session::{
+    RestoredPaneSpec, SavedPane, SavedSession, SavedSpace, SavedTab, default_session_path,
+    load_session, save_session,
+};
