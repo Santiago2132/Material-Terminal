@@ -3,13 +3,14 @@
 pub mod agents_list;
 pub mod spaces_tree;
 
+use crate::app_icon::app_icon_image;
 use crate::icons::{self, icon};
 use crate::state::{ActiveOverlay, MaterialApp};
 use crate::theme::{UiTheme, with_alpha};
 use gpui::prelude::FluentBuilder;
 use gpui::{
     AnyElement, Context, Div, InteractiveElement, IntoElement, ParentElement, SharedString,
-    StatefulInteractiveElement, Styled, div, px,
+    StatefulInteractiveElement, Styled, div, img, px,
 };
 use mt_workspace::ActivityStatus;
 
@@ -90,16 +91,10 @@ impl MaterialApp {
                         .items_center()
                         .gap(px(8.0))
                         .child(
-                            div()
-                                .size(px(20.0))
-                                .rounded(px(5.0))
-                                .bg(t.accent_soft)
-                                .border_1()
-                                .border_color(with_alpha(t.accent, 0.35))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .child(icon(icons::BRAND_MARK, 12.0, t.accent)),
+                            img(app_icon_image())
+                                .size(px(22.0))
+                                .rounded(px(6.0))
+                                .flex_none(),
                         )
                         .child(
                             div()
