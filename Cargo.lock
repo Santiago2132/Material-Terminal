@@ -3446,6 +3446,7 @@ dependencies = [
  "mt-git",
  "mt-history",
  "mt-pty",
+ "mt-snapshot",
  "mt-ui",
  "mt-vt",
  "mt-workspace",
@@ -3607,6 +3608,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mt-snapshot"
+version = "0.2.0"
+dependencies = [
+ "crossbeam-channel",
+ "flate2",
+ "mt-core",
+ "mt-vt",
+ "parking_lot",
+]
+
+[[package]]
 name = "mt-ui"
 version = "0.2.0"
 dependencies = [
@@ -3620,6 +3632,7 @@ dependencies = [
  "mt-git",
  "mt-history",
  "mt-pty",
+ "mt-snapshot",
  "mt-vt",
  "mt-workspace",
  "parking_lot",

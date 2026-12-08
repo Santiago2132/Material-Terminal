@@ -1,0 +1,14 @@
+[package]
+name = "mt-snapshot"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Disk-backed compressed Quick-Resume session snapshot store with strict 500 MiB storage cap and smart LRU eviction"
+
+[dependencies]
+crossbeam-channel.workspace = true
+flate2.workspace = true
+mt-core.workspace = true
+mt-vt.workspace = true
+parking_lot.workspace = true

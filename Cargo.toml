@@ -8,6 +8,7 @@ members = [
     "crates/mt-history",
     "crates/mt-git",
     "crates/mt-workspace",
+    "crates/mt-snapshot",
     "crates/mt-ui",
 ]
 
@@ -24,7 +25,9 @@ mt-pty = { path = "crates/mt-pty" }
 mt-history = { path = "crates/mt-history" }
 mt-git = { path = "crates/mt-git" }
 mt-workspace = { path = "crates/mt-workspace" }
+mt-snapshot = { path = "crates/mt-snapshot" }
 mt-ui = { path = "crates/mt-ui" }
+flate2 = { version = "1.0", default-features = false, features = ["rust_backend"] }
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
 serde = { version = "1.0", features = ["derive"] }
@@ -60,6 +63,7 @@ mt-pty.workspace = true
 mt-history.workspace = true
 mt-git.workspace = true
 mt-workspace.workspace = true
+mt-snapshot.workspace = true
 mt-ui.workspace = true
 
 [profile.release]
