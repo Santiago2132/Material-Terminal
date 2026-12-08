@@ -1,51 +1,16 @@
 //! Workspace actions and PTY lifecycle orchestration.
 
-use crate::state::{ActiveOverlay, BlockInputState, MaterialApp, RenameTarget};
+use crate::state::{ActiveOverlay, MaterialApp, RenameTarget};
 use crate::theme::UiTheme;
 use gpui::{Context, ScrollHandle};
 use mt_core::PaneMode;
 use mt_pty::process::ProgramInfo;
 use mt_pty::{PtySession, PtySpawnConfig};
-use mt_workspace::{InspectorTab, SavedSession, SplitAxis, load_session, save_session};
+use mt_workspace::{InspectorTab, SplitAxis};
 use std::path::PathBuf;
 
 impl MaterialApp {
-    pub fn bootstrap_initial_spaces(&mut self) {
-        if let Some(saved) = load_session(&self.session_path) {
-            self.workspace.sidebar_collapsed = saved.sidebar_collapsed;
-            self.workspace.sidebar_width = saved.sidebar_width.clamp(180.0, 420.0);
-            self.workspace.agent_sort = saved.agent_sort;
-            for sp in saved.spaces {
-                let dir = if sp.root_dir.is_dir() {
-                    sp.root_dir
-                } else {
-                    default_start_dir()
-                };
-                self.create_space_with_pty(Some(sp.name), dir, None, Vec::new());
-                if let Some(last) = self.workspace.spaces.last_mut() {
-                    last.color_idx = sp.color_idx;
-                    last.icon_idx = sp.icon_idx;
-                    last.expanded = sp.expanded;
-                    last.inspector_open = sp.inspector_open;
-                }
-            }
-            if !self.workspace.spaces.is_empty() {
-                self.workspace.active_space_idx =
-                    saved.active_space_idx.min(self.workspace.spaces.len() - 1);
-                self.refresh_active_inspector();
-                return;
-            }
-        }
-        let dir = std::env::current_dir().unwrap_or_else(|_| default_start_dir());
-        self.create_space_with_pty(None, dir, None, Vec::new());
-    }
-
-    pub fn persist_session(&self) {
-        let saved = SavedSession::from_model(&self.workspace);
-        let _ = save_session(&self.session_path, &saved);
-    }
-
-    fn spawn_pty_for_pane(
+    pub(crate) fn spawn_pty_for_pane(
         &mut self,
         pane_id: u64,
         dir: PathBuf,
@@ -74,7 +39,7 @@ impl MaterialApp {
         match PtySession::spawn(cfg, Some(self.wake_callback())) {
             Ok(session) => {
                 self.ptys.insert(pane_id, session);
-                self.editors.insert(pane_id, BlockInputState::default());
+                self.editors.entry(pane_id).or_default();
                 self.block_scroll_handles
                     .insert(pane_id, ScrollHandle::new());
                 self.scroll_offsets.insert(pane_id, 0);
@@ -162,6 +127,11 @@ impl MaterialApp {
     }
 
     pub fn close_pane(&mut self, pane_id: u64) {
+        let snap_key = self
+            .workspace
+            .panes
+            .get(&pane_id)
+            .map(|m| m.snapshot_key.clone());
         let closed = self.workspace.close_pane(pane_id);
         for id in closed {
             self.ptys.remove(&id);
@@ -170,9 +140,16 @@ impl MaterialApp {
             self.block_scroll_handles.remove(&id);
             self.selections.remove(&id);
             self.last_terminal_dims.remove(&id);
+            self.pending_restore.remove(&id);
+            self.last_snap_fingerprints.remove(&id);
+        }
+        if let Some(key) = snap_key {
+            self.snapshots.enqueue_delete(key);
         }
         if self.workspace.spaces.is_empty() {
             self.create_space_with_pty(None, default_start_dir(), None, Vec::new());
+        } else {
+            self.ensure_active_tab_hydrated();
         }
         self.persist_session();
     }
@@ -248,6 +225,7 @@ impl MaterialApp {
     }
 
     pub fn refresh_active_inspector(&mut self) {
+        self.ensure_active_tab_hydrated();
         let Some(space) = self.workspace.active_space() else {
             return;
         };

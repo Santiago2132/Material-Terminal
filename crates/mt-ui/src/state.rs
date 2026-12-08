@@ -7,9 +7,11 @@ use mt_core::{AppConfig, ConfigManager, ThemeTokens};
 use mt_git::{ChangedFile, DiffLine, FileEntry, FilePreview, GitService};
 use mt_history::AsyncHistory;
 use mt_pty::PtySession;
+use mt_snapshot::{SnapshotService, default_snapshots_dir};
 use mt_vt::GridPoint;
 use mt_workspace::{
-    InstalledAgent, WorkspaceModel, default_session_path, discover_installed_agents,
+    InstalledAgent, RestoredPaneSpec, WorkspaceModel, default_session_path,
+    discover_installed_agents,
 };
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -178,6 +180,11 @@ pub struct MaterialApp {
     pub ptys: HashMap<u64, PtySession>,
     pub history: AsyncHistory,
     pub git: GitService,
+    pub snapshots: SnapshotService,
+    pub pending_restore: HashMap<u64, RestoredPaneSpec>,
+    pub last_snap_fingerprints: HashMap<u64, u64>,
+    pub last_checkpoint_at: Instant,
+    pub snapshot_usage_bytes: u64,
     pub installed_agents: Vec<InstalledAgent>,
     pub editors: HashMap<u64, BlockInputState>,
     pub scroll_offsets: HashMap<u64, usize>,
@@ -217,7 +224,10 @@ impl MaterialApp {
         let theme = UiTheme::from_tokens(&tokens);
 
         let history = AsyncHistory::spawn_default(Some(wake_cb.clone()));
-        let git = GitService::spawn(Some(wake_cb));
+        let git = GitService::spawn(Some(wake_cb.clone()));
+        let cap_bytes = (config.session.max_storage_mb.clamp(16, 500) as u64) * 1024 * 1024;
+        let snapshots = SnapshotService::spawn(default_snapshots_dir(), cap_bytes, Some(wake_cb));
+        let snapshot_usage_bytes = snapshots.cached_usage_bytes();
         let installed_agents = discover_installed_agents();
         let installed_fonts: HashSet<String> = cx
             .text_system()
@@ -238,6 +248,11 @@ impl MaterialApp {
             ptys: HashMap::new(),
             history,
             git,
+            snapshots,
+            pending_restore: HashMap::new(),
+            last_snap_fingerprints: HashMap::new(),
+            last_checkpoint_at: Instant::now(),
+            snapshot_usage_bytes,
             installed_agents,
             editors: HashMap::new(),
             scroll_offsets: HashMap::new(),
@@ -264,6 +279,11 @@ impl MaterialApp {
 
         app.bootstrap_initial_spaces();
         app.start_event_pump(cx);
+        cx.on_app_quit(|app, _| {
+            app.flush_before_quit();
+            async {}
+        })
+        .detach();
         app
     }
 

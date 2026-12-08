@@ -8,6 +8,7 @@ pub mod inspector;
 pub mod key_dispatch;
 pub mod overlays;
 pub mod sidebar;
+pub mod snapshot_ctrl;
 pub mod space_style;
 pub mod state;
 pub mod statusbar;
@@ -125,6 +126,13 @@ pub fn run_material_terminal() {
                     cx.open_window(options, |window, cx| {
                         let entity = cx.new(MaterialApp::new);
                         let focus = entity.read(cx).focus_handle.clone();
+                        let close_ent = entity.clone();
+                        window.on_window_should_close(cx, move |_, cx| {
+                            close_ent.update(cx, |app, _| {
+                                app.flush_before_quit();
+                            });
+                            true
+                        });
                         window.focus(&focus, cx);
                         entity
                     })

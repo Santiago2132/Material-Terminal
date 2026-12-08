@@ -17,6 +17,9 @@ impl MaterialApp {
         let osc133 = self.config.shell.enable_osc133_hooks;
         let max_blocks = self.config.shell.max_blocks;
         let scrollback = self.config.shell.scrollback_lines;
+        let restore_snaps = self.config.session.restore_snapshots;
+        let used_mb = self.snapshot_usage_bytes as f64 / (1024.0 * 1024.0);
+        let cap_mb = self.snapshots.cap_bytes() as f64 / (1024.0 * 1024.0);
 
         div()
             .flex()
@@ -152,13 +155,64 @@ impl MaterialApp {
                         ),
                     ),
             ))
+            .child(term_row(
+                "Quick-Resume Disk Snapshots",
+                "Restore terminal blocks, scrollback & splits lazily on startup",
+                t,
+                div()
+                    .flex()
+                    .gap(px(6.0))
+                    .child(
+                        mode_pill("set-snap-on", "Enabled", restore_snaps, t).on_click(
+                            cx.listener(|app, _, _, cx| {
+                                app.config.session.restore_snapshots = true;
+                                let _ = app.config_manager.save(&app.config);
+                                cx.notify();
+                            }),
+                        ),
+                    )
+                    .child(
+                        mode_pill("set-snap-off", "Off", !restore_snaps, t).on_click(cx.listener(
+                            |app, _, _, cx| {
+                                app.config.session.restore_snapshots = false;
+                                let _ = app.config_manager.save(&app.config);
+                                cx.notify();
+                            },
+                        )),
+                    ),
+            ))
+            .child(term_row(
+                "Snapshot Storage (500 MB Hard Cap)",
+                format!("Using {used_mb:.1} MB of {cap_mb:.0} MB · smart LRU cleanup"),
+                t,
+                div()
+                    .flex()
+                    .gap(px(6.0))
+                    .child(
+                        mode_pill("set-snap-now", "Save Now", false, t).on_click(cx.listener(
+                            |app, _, _, cx| {
+                                app.checkpoint_dirty_panes(true);
+                                app.show_toast("Saved session snapshots");
+                                cx.notify();
+                            },
+                        )),
+                    )
+                    .child(
+                        mode_pill("set-snap-clear", "Clear", false, t).on_click(cx.listener(
+                            |app, _, _, cx| {
+                                app.snapshots.enqueue_clear_all();
+                                cx.notify();
+                            },
+                        )),
+                    ),
+            ))
             .into_any_element()
     }
 }
 
 fn term_row(
     title: &'static str,
-    subtitle: &'static str,
+    subtitle: impl Into<gpui::SharedString>,
     t: UiTheme,
     right: impl IntoElement,
 ) -> impl IntoElement {
@@ -190,7 +244,7 @@ fn term_row(
                     div()
                         .text_size(px(10.8))
                         .text_color(t.fg_subtle)
-                        .child(subtitle),
+                        .child(subtitle.into()),
                 ),
         )
         .child(right)

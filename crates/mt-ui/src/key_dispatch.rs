@@ -118,7 +118,7 @@ impl MaterialApp {
                     return;
                 }
                 "q" => {
-                    self.persist_session();
+                    self.flush_before_quit();
                     cx.quit();
                     return;
                 }

@@ -32,6 +32,7 @@ impl MaterialApp {
         changed |= self.poll_foreground_processes();
         changed |= self.poll_history_results();
         changed |= self.poll_git_updates();
+        changed |= self.poll_snapshot_events();
         changed
     }
 
