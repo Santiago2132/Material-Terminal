@@ -1,6 +1,7 @@
 //! Native pure-Rust GPUI interface for Material Terminal 2.0 ("Material Tonal Craft").
 
 pub mod actions;
+pub mod app_icon;
 pub mod block_input_keys;
 pub mod event_poll;
 pub mod icons;
@@ -97,6 +98,7 @@ pub fn run_material_terminal() {
             // `open_window` locks it (avoids a re-entrant deadlock on macOS).
             cx.spawn(async move |cx| {
                 cx.update(|cx| {
+                    app_icon::apply_native_app_icon();
                     let win_bounds = WindowBounds::Windowed(bounds(
                         point(px(120.0), px(60.0)),
                         size(px(1280.0), px(840.0)),
@@ -118,6 +120,7 @@ pub fn run_material_terminal() {
                         } else {
                             Some(WindowDecorations::Client)
                         },
+                        app_id: Some("material-terminal".to_string()),
                         app_owns_titlebar_drag: true,
                         window_min_size: Some(size(px(720.0), px(460.0))),
                         ..WindowOptions::default()

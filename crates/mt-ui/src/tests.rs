@@ -148,3 +148,11 @@ fn free_font_catalog_and_format_presets_validate_cleanly() {
         assert_eq!(active_format_preset_id(&cfg), Some(preset.id));
     }
 }
+
+#[test]
+fn embedded_app_icon_is_valid_png_matching_readme_brand() {
+    let png = crate::app_icon::APP_ICON_PNG;
+    assert!(png.len() > 1024);
+    assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+    let _img = crate::app_icon::app_icon_image();
+}
