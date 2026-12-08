@@ -171,6 +171,27 @@ impl Default for KeybindingsConfig {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SessionConfig {
+    /// Restore visual terminal history & split/tab topology from compressed disk snapshots.
+    pub restore_snapshots: bool,
+    /// Hard storage ceiling in MiB for on-disk terminal snapshots (strictly capped at 500 MiB).
+    pub max_storage_mb: u32,
+    /// Seconds between incremental dirty-only background checkpoints.
+    pub checkpoint_interval_secs: u64,
+}
+
+impl Default for SessionConfig {
+    fn default() -> Self {
+        Self {
+            restore_snapshots: true,
+            max_storage_mb: 500,
+            checkpoint_interval_secs: 30,
+        }
+    }
+}
+
 /// Top-level user configuration persisted as TOML in `~/.config/material-terminal/config.toml`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -179,6 +200,7 @@ pub struct AppConfig {
     pub font: FontConfig,
     pub window: WindowConfig,
     pub shell: ShellConfig,
+    pub session: SessionConfig,
     pub keybindings: KeybindingsConfig,
 }
 
@@ -189,6 +211,7 @@ impl Default for AppConfig {
             font: FontConfig::default(),
             window: WindowConfig::default(),
             shell: ShellConfig::default(),
+            session: SessionConfig::default(),
             keybindings: KeybindingsConfig::default(),
         }
     }
@@ -277,6 +300,12 @@ impl AppConfig {
         }
         if self.shell.max_blocks == 0 {
             return Err("shell.max_blocks must be > 0".to_string());
+        }
+        if !(16..=500).contains(&self.session.max_storage_mb) {
+            return Err("session.max_storage_mb must be 16..=500".to_string());
+        }
+        if !(5..=600).contains(&self.session.checkpoint_interval_secs) {
+            return Err("session.checkpoint_interval_secs must be 5..=600".to_string());
         }
         Ok(())
     }

@@ -23,6 +23,8 @@ pub struct PaneMeta {
     pub exited: Option<i32>,
     pub last_bell_seen: u64,
     pub was_busy: bool,
+    /// Stable key identifying this pane's compressed `.mtsnap` file on disk.
+    pub snapshot_key: String,
 }
 
 impl PaneMeta {
@@ -34,6 +36,10 @@ impl PaneMeta {
         program: ProgramInfo,
         mode: PaneMode,
     ) -> Self {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
         Self {
             id,
             space_id,
@@ -49,6 +55,7 @@ impl PaneMeta {
             exited: None,
             last_bell_seen: 0,
             was_busy: false,
+            snapshot_key: format!("p-{nanos:x}-{id}"),
         }
     }
 
